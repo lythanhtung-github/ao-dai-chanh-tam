@@ -20,7 +20,6 @@
       :root {
         --bg-sidebar: #1D2B36;
         --bg-sidebar-active: #131D25;
-        --bg-sidebar-search: #141E26;
         --bg-sidebar-submenu: #16222B;
         --bg-sidebar-card: #141E26;
         --text-sidebar: #B8C7CE;
@@ -36,10 +35,6 @@
         --color-emerald: #10B981;
         --color-amber: #F59E0B;
         --color-rose: #F43F5E;
-        --bg-search: #141E26;
-        --border-search: rgba(255,255,255,0.08);
-        --border-search-focus: #00B5B8;
-        --placeholder-search: #7A8B9A;
         --bg-submenu: #16222B;
         --border-submenu: rgba(255,255,255,0.1);
         --text-submenu: #9EB0BD;
@@ -79,14 +74,6 @@
             <button type="button" onclick="toggleSidebar()" aria-label="Đóng menu" class="lg:hidden mt-3 p-2 rounded-lg text-[var(--text-sidebar-muted)] hover:text-white hover:bg-white/10 transition-colors">
                 <i class="fa-solid fa-xmark text-lg" style="font-size: 18px;"></i>
             </button>
-        </div>
-
-        <!-- Search in Sidebar -->
-        <div class="p-4">
-            <div class="relative">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-sidebar-muted)] text-sm" style="font-size: 14px;"></i>
-                <input type="search" placeholder="Tìm kiếm menu..." class="sidebar-search-input" aria-label="Tìm kiếm trong menu">
-            </div>
         </div>
 
         <!-- Navigation Menu -->

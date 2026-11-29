@@ -4,7 +4,6 @@
   /* Sidebar - WCAG Accessible Dark Theme */
   --bg-sidebar: #1D2B36;
   --bg-sidebar-active: #131D25;
-  --bg-sidebar-search: #141E26;
   --bg-sidebar-submenu: #16222B;
   --bg-sidebar-card: #141E26;
   
@@ -23,12 +22,6 @@
   --color-emerald: #10B981;
   --color-amber: #F59E0B;
   --color-rose: #F43F5E;
-  
-  /* Search */
-  --bg-search: #141E26;
-  --border-search: rgba(255,255,255,0.08);
-  --border-search-focus: #00B5B8;
-  --placeholder-search: #7A8B9A;
   
   /* Submenu */
   --bg-submenu: #16222B;
@@ -733,28 +726,6 @@ body {
   margin-top: 4px;
 }
 
-/* Search input */
-.sidebar-search-input {
-  background-color: #141E26;
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 8px;
-  padding: 10px 12px 10px 40px;
-  font-size: 13.5px;
-  color: #FFFFFF;
-  font-family: 'Be Vietnam Pro', sans-serif;
-  line-height: 1.4;
-}
-
-.sidebar-search-input::placeholder {
-  color: #7A8B9A;
-}
-
-.sidebar-search-input:focus {
-  outline: none;
-  border-color: #00B5B8;
-  box-shadow: 0 0 0 2px rgba(0, 181, 184, 0.15);
-}
-
 /* Sidebar navigation items */
 .sidebar-item {
   display: flex;
@@ -930,28 +901,6 @@ body {
   transform: rotate(90deg);
 }
 
-/* Search input */
-.sidebar-search-input {
-  background-color: #141E26;
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 8px;
-  padding: 10px 12px 10px 40px;
-  font-size: 13.5px;
-  color: #FFFFFF;
-  font-family: 'Be Vietnam Pro', sans-serif;
-  line-height: 1.4;
-}
-
-.sidebar-search-input::placeholder {
-  color: #7A8B9A;
-}
-
-.sidebar-search-input:focus {
-  outline: none;
-  border-color: #00B5B8;
-  box-shadow: 0 0 0 2px rgba(0, 181, 184, 0.15);
-}
-
 /* Sidebar header logo */
 .sidebar-logo-icon {
   width: 36px;
@@ -1049,28 +998,6 @@ body {
 
 .rotate-90 {
   transform: rotate(90deg);
-}
-
-/* Search input */
-.sidebar-search-input {
-  background-color: #141E26;
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 8px;
-  padding: 10px 12px 10px 40px;
-  font-size: 13.5px;
-  color: #FFFFFF;
-  font-family: 'Be Vietnam Pro', sans-serif;
-  line-height: 1.4;
-}
-
-.sidebar-search-input::placeholder {
-  color: #7A8B9A;
-}
-
-.sidebar-search-input:focus {
-  outline: none;
-  border-color: #00B5B8;
-  box-shadow: 0 0 0 2px rgba(0, 181, 184, 0.15);
 }
 
 /* Sidebar header logo */
@@ -1230,28 +1157,6 @@ body {
 
 .rotate-90 {
   transform: rotate(90deg);
-}
-
-/* Search input */
-.sidebar-search-input {
-  background-color: #141E26;
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 8px;
-  padding: 10px 12px 10px 40px;
-  font-size: 13.5px;
-  color: #FFFFFF;
-  font-family: 'Be Vietnam Pro', sans-serif;
-  line-height: 1.4;
-}
-
-.sidebar-search-input::placeholder {
-  color: #7A8B9A;
-}
-
-.sidebar-search-input:focus {
-  outline: none;
-  border-color: #00B5B8;
-  box-shadow: 0 0 0 2px rgba(0, 181, 184, 0.15);
 }
 
 /* Sidebar header logo */
