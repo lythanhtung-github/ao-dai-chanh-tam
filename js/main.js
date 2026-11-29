@@ -24,6 +24,12 @@ async function init() {
 
     populateOrderFilterYears(); // Populate filter after data is loaded
 
+    // Bộ lọc mặc định khi mở app: năm 2026, đang thực hiện, mọi thanh toán, tất cả nhóm
+    document.getElementById('year-filter').value = '2026';
+    document.getElementById('status-filter').value = 'INCOMPLETE';
+    document.getElementById('payment-filter').value = 'ALL';
+    document.getElementById('group-filter').value = 'ALL';
+
     // Event Listeners for Filters
     const resetPageAndRender = () => { currentPage = 1; renderOrders(); };
     const debouncedSearch = debounce(resetPageAndRender, 250);
@@ -40,16 +46,40 @@ async function init() {
     document.getElementById('color-stat-year').addEventListener('change', renderColorStats);
     document.getElementById('color-stat-month').addEventListener('change', renderColorStats);
 
+    // Bộ lọc năm trên card Doanh thu theo năm
+    document.getElementById('revenue-year-filter').addEventListener('change', renderYearlyStats);
+
     renderPriceSelect();
+
+    // Initial view — render trước để màn hình đầu tiên luôn hiển thị,
+    // kể cả nếu các thao tác phụ (mở menu...) gặp lỗi
+    switchTab('dashboard');
 
     // Open default menus in desktop
     if (window.innerWidth >= 768) {
-        toggleMenu('menu-aodai', 'icon-aodai');
+        try {
+            toggleSidebarMenu('menu-aodai', 'icon-aodai');
+        } catch (e) {
+            console.warn('Không mở được menu mặc định:', e);
+        }
     }
-
-    // Initial view
-    switchTab('dashboard');
 }
+
+// Esc đóng nhanh modal / sidebar (desktop & bàn phím)
+window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const priceModal = document.getElementById('price-modal');
+    const detailModal = document.getElementById('order-detail-modal');
+    const sidebar = document.getElementById('sidebar');
+
+    if (priceModal && !priceModal.classList.contains('hidden')) {
+        closePriceModal();
+    } else if (detailModal && !detailModal.classList.contains('hidden')) {
+        closeOrderDetail();
+    } else if (sidebar && !sidebar.classList.contains('-translate-x-full') && window.innerWidth < 768) {
+        toggleSidebar();
+    }
+});
 
 // Run Init
 window.addEventListener('DOMContentLoaded', init);

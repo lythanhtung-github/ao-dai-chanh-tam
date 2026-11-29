@@ -2,16 +2,17 @@
 const GOOGLE_SHEET_ID = '1lyZTSXRJLqD8rSiSrJceDL3RfRaBrSX6GfovCHdIuAo';
 const SHEET_AODAI = 'AO-DAI';
 const SHEET_TUI = 'TUI';
+const SHEET_GIA = 'GIA-AO-DAI';
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwv2vpcGMzGWVVLLg5uJDkGpDkeKOtGHdXyej87fb2u5nJ0yV_XYfj23ACKOd-MpC0/exec';
 
 const STATUS_FLOW = ['MỚI', 'ĐANG XỬ LÝ', 'HOÀN TẤT'];
 const ALL_STATUSES = [...STATUS_FLOW, 'HỦY'];
 
 const STATUS_STYLES = {
-    'MỚI': { bg: 'bg-slate-100', text: 'text-slate-700', icon: 'fa-asterisk', bar: 'bg-slate-400' },
-    'ĐANG XỬ LÝ': { bg: 'bg-blue-100', text: 'text-blue-700', icon: 'fa-spinner', bar: 'bg-blue-500' },
-    'HOÀN TẤT': { bg: 'bg-emerald-100', text: 'text-emerald-700', icon: 'fa-check-double', bar: 'bg-emerald-500' },
-    'HỦY': { bg: 'bg-red-50', text: 'text-red-500', icon: 'fa-xmark', bar: 'bg-red-400' }
+    'MỚI': { bg: 'bg-slate-100', text: 'text-slate-600', icon: 'fa-asterisk', bar: 'bg-slate-400' },
+    'ĐANG XỬ LÝ': { bg: 'bg-sky-100', text: 'text-sky-600', icon: 'fa-spinner', bar: 'bg-sky-500' },
+    'HOÀN TẤT': { bg: 'bg-emerald-100', text: 'text-emerald-600', icon: 'fa-check-double', bar: 'bg-emerald-500' },
+    'HỦY': { bg: 'bg-rose-100', text: 'text-rose-600', icon: 'fa-xmark', bar: 'bg-rose-400' }
 };
 
 const COLOR_MAP = {

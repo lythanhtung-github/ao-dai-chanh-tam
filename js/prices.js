@@ -16,34 +16,53 @@ function renderPrices() {
         const toggleId = escapeHtml(p.id);
 
         mobileRows.push(`
-            <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex justify-between items-center">
-                <div class="flex-1 mr-4">
-                    <h4 class="font-bold text-slate-800 text-sm mb-1">${escName}</h4>
-                    <p class="text-[11px] text-slate-500 font-medium">${escGender} • Năm ${escYear}</p>
-                    <p class="text-[10px] text-slate-400 font-medium mt-0.5"><i class="fa-regular fa-calendar mr-1"></i> ${startStr} - ${endStr}</p>
-                    <div class="font-bold text-slate-900 mt-1.5">${formatMoney(p.price)}</div>
+            <article class="card p-4 hover:shadow-card-hover transition-shadow flex flex-col gap-3">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-1">
+                            <h4 class="font-semibold text-text-primary text-base truncate">${escName}</h4>
+                            <span class="badge ${p.isActive ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500'} text-xs">${p.isActive ? 'Hiển thị' : 'Ẩn'}</span>
+                        </div>
+                        <div class="text-sm text-text-secondary flex items-center gap-1.5">
+                            <i class="fa-solid fa-venus-mars text-[10px] text-slate-400"></i>
+                            <span>${escGender}</span>
+                            <span class="text-slate-300">•</span>
+                            <i class="fa-regular fa-calendar text-[10px]"></i>
+                            <span>Năm ${escYear}</span>
+                        </div>
+                        <div class="text-xs text-slate-400 mt-1 flex items-center gap-1 tabular-nums">
+                            <i class="fa-regular fa-calendar"></i>${startStr} - ${endStr}
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-text-primary tabular-nums mb-1">${formatMoney(p.price)}</div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" onchange="togglePriceStatus('${toggleId}')" class="sr-only peer" ${p.isActive ? 'checked' : ''}>
+                            <div class="w-10 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-teal-500"></div>
+                        </label>
+                    </div>
                 </div>
-                <div>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" onchange="togglePriceStatus('${toggleId}')" class="sr-only peer" ${p.isActive ? 'checked' : ''}>
-                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
-                    </label>
-                </div>
-            </div>
+            </article>
         `);
 
         desktopRows.push(`
-            <tr class="hover:bg-slate-50 transition-colors">
-                <td class="px-5 py-3 font-bold text-slate-800">${escName}</td>
-                <td class="px-5 py-3 font-medium text-slate-600">${escGender}</td>
-                <td class="px-5 py-3 font-medium text-slate-600 text-center">${p.year || '-'}</td>
-                <td class="px-5 py-3 text-xs text-slate-500 text-center">${startStr}</td>
-                <td class="px-5 py-3 text-xs text-slate-500 text-center">${endStr}</td>
-                <td class="px-5 py-3 font-bold text-slate-900">${formatMoney(p.price)}</td>
-                <td class="px-5 py-3 text-center">
+            <tr class="hover:bg-slate-50/50 transition-colors">
+                <td class="px-4 py-3.5">
+                    <div class="font-medium text-text-primary">${escapeHtml(p.name)}</div>
+                </td>
+                <td class="px-4 py-3.5 text-center">
+                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${p.gender === 'Nữ' ? 'bg-rose-50 text-rose-700' : p.gender === 'Nam' ? 'bg-teal-50 text-teal-700' : 'bg-slate-50 text-slate-600'}">
+                        ${escapeHtml(p.gender)}
+                    </span>
+                </td>
+                <td class="px-4 py-3.5 text-center text-sm text-text-secondary tabular-nums">${p.year || '-'}</td>
+                <td class="px-4 py-3.5 text-center text-xs text-slate-500 tabular-nums">${startStr}</td>
+                <td class="px-4 py-3.5 text-center text-xs text-slate-500 tabular-nums">${endStr}</td>
+                <td class="px-4 py-3.5 text-right font-semibold text-text-primary tabular-nums pr-4">${formatMoney(p.price)}</td>
+                <td class="px-4 py-3.5 text-center">
                     <label class="relative inline-flex items-center cursor-pointer flex justify-center">
                         <input type="checkbox" onchange="togglePriceStatus('${toggleId}')" class="sr-only peer" ${p.isActive ? 'checked' : ''}>
-                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                        <div class="w-10 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-teal-500"></div>
                     </label>
                 </td>
             </tr>
@@ -70,7 +89,12 @@ function openPriceModal() {
     modal.classList.remove('hidden');
     setTimeout(() => {
         modal.classList.remove('opacity-0');
-        content.classList.remove('scale-95');
+        // Mobile: bottom sheet trượt từ dưới lên; Desktop: dialog scale ở giữa
+        if (window.innerWidth >= 768) {
+            content.classList.remove('scale-95');
+        } else {
+            content.classList.remove('translate-x-full');
+        }
     }, 10);
 }
 
@@ -78,7 +102,11 @@ function closePriceModal() {
     const modal = document.getElementById('price-modal');
     const content = document.getElementById('price-modal-content');
     modal.classList.add('opacity-0');
-    content.classList.add('scale-95');
+    if (window.innerWidth >= 768) {
+        content.classList.add('scale-95');
+    } else {
+        content.classList.add('translate-x-full');
+    }
     setTimeout(() => {
         modal.classList.add('hidden');
     }, 300);
@@ -87,11 +115,11 @@ function closePriceModal() {
 function handlePriceSubmit(e) {
     e.preventDefault();
     const newPrice = {
-        id: 'P-' + Date.now(),
-        name: document.getElementById('p-name').value,
+        id: 'GAD-' + Date.now(),
+        name: document.getElementById('p-name').value.trim(),
         gender: document.getElementById('p-gender').value,
         year: parseInt(document.getElementById('p-year').value) || new Date().getFullYear(),
-        startDate: document.getElementById('p-start').value,
+        startDate: document.getElementById('p-start').value, // yyyy-mm-dd từ input date
         endDate: document.getElementById('p-end').value,
         price: parseInt(document.getElementById('p-price').value),
         isActive: document.getElementById('p-active').checked
@@ -99,6 +127,7 @@ function handlePriceSubmit(e) {
     prices.push(newPrice);
     savePrices();
     closePriceModal();
-    showToast('Đã thêm bảng giá mới!');
+    // Gửi thêm dòng giá lên sheet GIA-AO-DAI trên Google Sheets
+    syncPriceToGoogleSheets('ADD', newPrice);
+    showToast('Đã thêm bảng giá mới! (Đang gửi lên Cloud...)');
 }
-

@@ -109,6 +109,17 @@ function renderOrders() {
         mobileContainer.classList.add('hidden');
         tableWrap.classList.add('md:hidden');
         if (paginationInfo) paginationInfo.innerText = '';
+        // Add empty state row inside desktop tbody
+        desktopBody.innerHTML = `
+            <tr>
+                <td colspan="7" style="padding: 48px 16px; text-align: center; color: #64748B;">
+                    <div class="flex flex-col items-center gap-2">
+                        <i class="fa-regular fa-folder-open text-2xl text-slate-300"></i>
+                        <span>Không tìm thấy đơn hàng nào phù hợp với bộ lọc hiện tại</span>
+                    </div>
+                </td>
+            </tr>
+        `;
         return;
     }
 
@@ -133,7 +144,12 @@ function renderOrders() {
         const escGroup = escapeHtml(order.group);
         const escGender = escapeHtml(order.gender || '');
         const escStatus = escapeHtml(order.status);
-        const displayDate = isValidDateString(order.ngay_tao) ? order.ngay_tao : '01/01/2026';
+        // Ngày đăng ký: chuẩn hóa mọi định dạng từ sheet (dd/mm/yyyy, yyyy-mm-dd...),
+        // nếu vẫn không hợp lệ thì suy từ ts, cuối cùng mới dùng fallback
+        const parsedNgayTao = parseToDDMMYYYY(order.ngay_tao || '');
+        const displayDate = isValidDateString(parsedNgayTao)
+            ? parsedNgayTao
+            : (order.ts ? new Date(order.ts).toLocaleDateString('vi-VN') : '01/01/2026');
         const escDate = escapeHtml(displayDate);
 
         let productInfoMobile = '';
@@ -156,64 +172,71 @@ function renderOrders() {
 
         // Mobile Card
         mobileRows.push(`
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm active:bg-slate-50 transition-colors cursor-pointer flex flex-col gap-3" onclick="openOrderDetail('${order.id}')">
-                <div class="flex justify-between items-start gap-3">
+            <article class="card p-4 hover:shadow-card-hover transition-shadow cursor-pointer flex flex-col gap-3" onclick="openOrderDetail('${order.id}')" role="button" tabindex="0" aria-label="Xem chi tiết đơn ${escName}">
+                <div class="flex items-start justify-between gap-3">
                     <div class="flex-1 min-w-0">
-                        <h4 class="font-bold text-slate-900 text-[15px] truncate mb-1">${escName}</h4>
-                        <div class="text-[12px] text-slate-500 font-medium truncate flex items-center gap-1.5">
-                            <i class="fa-solid ${order.gender === 'Nữ' ? 'fa-venus text-rose-400' : (order.gender === 'Nam' ? 'fa-mars text-blue-400' : 'fa-users text-slate-400')}"></i>
-                            <span>${order.gender ? escGender + ' • ' : ''}${escGroup}</span>
+                        <div class="flex items-center gap-2 mb-1">
+                            <h4 class="font-semibold text-text-primary text-base truncate">${escName}</h4>
+                            ${order.gender === 'Nữ' ? '<span class="w-2 h-2 rounded-full bg-rose-400" title="Nữ"></span>' : (order.gender === 'Nam' ? '<span class="w-2 h-2 rounded-full bg-teal-400" title="Nam"></span>' : '')}
                         </div>
-                        <div class="text-[11px] text-slate-400 mt-1 font-medium"><i class="fa-regular fa-calendar mr-1"></i>${escDate}</div>
+                        <div class="text-sm text-text-secondary truncate flex items-center gap-1.5">
+                            <i class="fa-solid fa-users text-[10px] text-slate-400"></i>
+                            <span>${escGroup}</span>
+                        </div>
+                        <div class="text-xs text-slate-400 mt-1 flex items-center gap-1 tabular-nums">
+                            <i class="fa-regular fa-calendar"></i>${escDate}
+                        </div>
                     </div>
-                    <span class="flex-shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full border border-slate-100/50 ${style.bg} ${style.text} whitespace-nowrap tracking-wide uppercase">
+                    <span class="flex-shrink-0 badge ${style.bg.replace('bg-', 'bg-').replace('text-', 'text-')} ${style.text} text-xs font-medium px-2.5 py-1">
                         ${escStatus}
                     </span>
                 </div>
 
-                <div class="border-t border-slate-100"></div>
+                <div class="h-px bg-slate-100"></div>
 
-                <div class="flex justify-between items-end pt-0.5">
+                <div class="flex justify-between items-center pt-1">
                     <div class="space-y-1.5">
                         ${productInfoMobile}
-                        <div class="text-[11px] font-medium text-slate-500 flex items-center">
-                            <i class="fa-solid fa-truck-fast text-slate-400 w-4"></i>Giao: <span class="text-slate-700 font-bold ml-1">${progressText}</span>
+                        <div class="text-xs font-medium text-text-secondary flex items-center gap-1">
+                            <i class="fa-solid fa-truck-fast text-slate-400 w-4"></i>Giao: <span class="text-text-primary font-semibold tabular-nums">${progressText}</span>
                         </div>
                     </div>
                     <div class="text-right">
-                        <div class="font-bold text-blue-600 text-[15px] leading-none mb-1.5">${formatMoney(order.price)}</div>
-                        <div class="text-[11px] font-bold ${paid >= order.price ? 'text-emerald-500' : (paid > 0 ? 'text-amber-500' : 'text-slate-400')}">
-                            ${paid >= order.price ? '<i class="fa-solid fa-check-circle mr-1"></i>Đã thu đủ' : (paid > 0 ? `Đã thu: ${formatMoney(paid)}` : 'Chưa thu tiền')}
+                        <div class="font-bold text-text-primary tabular-nums leading-none mb-1">${formatMoney(order.price)}</div>
+                        <div class="text-xs font-semibold ${paid >= order.price ? 'text-emerald-500' : (paid > 0 ? 'text-amber-500' : 'text-slate-400')}">
+                            ${paid >= order.price ? '<i class="fa-solid fa-check mr-1"></i>Đã thu đủ' : (paid > 0 ? `Đã thu: ${formatMoney(paid)}` : 'Chưa thu tiền')}
                         </div>
                     </div>
                 </div>
-            </div>
+            </article>
         `);
 
-        // Desktop Table Row
+        // Desktop Table Row - Modern
         desktopRows.push(`
-            <tr class="hover:bg-slate-50 transition-colors group cursor-pointer" onclick="openOrderDetail('${order.id}')">
-                <td class="px-5 py-3">
-                    <div class="font-bold text-slate-800">${escName}</div>
-                    ${order.gender ? `<div class="text-xs text-slate-500 font-medium">${escGender}</div>` : ''}
+            <tr class="hover:bg-slate-50/50 transition-colors cursor-pointer" onclick="openOrderDetail('${order.id}')">
+                <td class="px-4 py-3.5">
+                    <div class="font-medium text-text-primary">${escName}</div>
+                    ${order.gender ? `<div class="text-xs text-slate-500 flex items-center gap-1 mt-0.5"><span class="w-1.5 h-1.5 rounded-full ${order.gender === 'Nữ' ? 'bg-rose-400' : 'bg-teal-400'}"></span>${escGender}</div>` : ''}
                 </td>
-                <td class="px-5 py-3 text-xs text-slate-500 font-medium">${escDate}</td>
-                <td class="px-5 py-3 font-medium text-slate-600">${escGroup}</td>
-                <td class="px-5 py-3">
+                <td class="px-4 py-3.5 text-xs text-slate-500 font-medium tabular-nums whitespace-nowrap">${escDate}</td>
+                <td class="px-4 py-3.5 text-sm text-text-secondary">${escGroup}</td>
+                <td class="px-4 py-3.5">
                     ${productInfoDesktop}
-                    <div class="text-[10px] text-slate-500">${progressText}</div>
+                    <div class="text-xs text-slate-500 tabular-nums mt-0.5">${progressText}</div>
                 </td>
-                <td class="px-5 py-3">
-                    <div class="font-bold text-slate-900">${formatMoney(order.price)}</div>
-                    <div class="text-[10px] ${paid >= order.price ? 'text-emerald-500 font-bold' : 'text-slate-500'}">Đã thu: ${formatMoney(paid)}</div>
+                <td class="px-4 py-3.5">
+                    <div class="font-semibold text-text-primary tabular-nums">${formatMoney(order.price)}</div>
+                    <div class="text-xs tabular-nums ${paid >= order.price ? 'text-emerald-500 font-semibold' : 'text-slate-500'}">Đã thu: ${formatMoney(paid)}</div>
                 </td>
-                <td class="px-5 py-3">
-                    <span class="px-2.5 py-1 rounded-md text-[11px] font-bold ${style.bg} ${style.text}">
-                        <i class="fa-solid ${style.icon} mr-1"></i>${escStatus}
+                <td class="px-4 py-3.5">
+                    <span class="badge ${style.bg.replace('bg-', 'bg-').replace('text-', 'text-')} ${style.text} text-xs font-medium px-2.5 py-1">
+                        ${escStatus}
                     </span>
                 </td>
-                <td class="px-5 py-3 text-right">
-                    <button class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-bold transition-colors">Chi tiết</button>
+                <td class="px-4 py-3.5 text-right">
+                    <button onclick="event.stopPropagation(); openOrderDetail('${order.id}')" class="btn-ghost btn-sm text-teal-600 hover:bg-teal-50" aria-label="Xem chi tiết ${escName}">
+                        <i class="fa-solid fa-eye text-sm"></i>
+                    </button>
                 </td>
             </tr>
         `);
@@ -242,13 +265,13 @@ function fillPaginationContainer(controlsContainer, totalPages) {
     const prevBtn = document.createElement('button');
     prevBtn.innerHTML = '<i class="fa-solid fa-chevron-left"></i>';
     prevBtn.setAttribute('aria-label', 'Trang trước');
-    prevBtn.className = `w-10 h-10 rounded-xl flex items-center justify-center font-bold transition-colors ${currentPage === 1 ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}`;
+    prevBtn.className = `w-11 h-11 md:w-9 md:h-9 rounded-lg flex items-center justify-center font-semibold text-sm tabular-nums transition-colors ${currentPage === 1 ? 'bg-slate-100 text-slate-300 cursor-not-allowed' : 'bg-white border border-slate-300/70 text-slate-600 hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100'}`;
     prevBtn.disabled = currentPage === 1;
     prevBtn.onclick = () => {
         if(currentPage > 1) {
             currentPage--;
             renderOrders();
-            document.getElementById('main-scroll').scrollTop = 0;
+            document.getElementById('page-content').scrollTop = 0;
         }
     };
     controlsContainer.appendChild(prevBtn);
@@ -288,13 +311,13 @@ function fillPaginationContainer(controlsContainer, totalPages) {
     const nextBtn = document.createElement('button');
     nextBtn.innerHTML = '<i class="fa-solid fa-chevron-right"></i>';
     nextBtn.setAttribute('aria-label', 'Trang sau');
-    nextBtn.className = `w-10 h-10 rounded-xl flex items-center justify-center font-bold transition-colors ${currentPage === totalPages ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}`;
+    nextBtn.className = `w-11 h-11 md:w-9 md:h-9 rounded-lg flex items-center justify-center font-semibold text-sm tabular-nums transition-colors ${currentPage === totalPages ? 'bg-slate-100 text-slate-300 cursor-not-allowed' : 'bg-white border border-slate-300/70 text-slate-600 hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100'}`;
     nextBtn.disabled = currentPage === totalPages;
     nextBtn.onclick = () => {
         if(currentPage < totalPages) {
             currentPage++;
             renderOrders();
-            document.getElementById('main-scroll').scrollTop = 0;
+            document.getElementById('page-content').scrollTop = 0;
         }
     };
     controlsContainer.appendChild(nextBtn);
@@ -303,12 +326,12 @@ function fillPaginationContainer(controlsContainer, totalPages) {
 function createPageBtn(page) {
     const btn = document.createElement('button');
     btn.innerText = page;
-    btn.className = `w-10 h-10 rounded-xl flex items-center justify-center font-bold transition-colors ${currentPage === page ? 'bg-sky-500 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}`;
+    btn.className = `w-11 h-11 md:w-9 md:h-9 rounded-lg flex items-center justify-center font-semibold text-sm tabular-nums transition-colors ${currentPage === page ? 'bg-sky-600 text-white' : 'bg-white border border-slate-300/70 text-slate-600 hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100'}`;
     btn.onclick = () => {
         if (currentPage !== page) {
             currentPage = page;
             renderOrders();
-            document.getElementById('main-scroll').scrollTop = 0;
+            document.getElementById('page-content').scrollTop = 0;
         }
     };
     return btn;
@@ -393,7 +416,7 @@ function updateColorChipStyles() {
         const chip = document.getElementById(id);
         if (!chip) return;
         const active = colorFilterSelection.includes(color);
-        chip.className = `flex items-center gap-1.5 px-3 py-2 rounded-xl border text-sm font-semibold transition-colors whitespace-nowrap ${active ? 'bg-sky-50 border-sky-400 text-sky-700 shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`;
+        chip.className = `badge whitespace-nowrap flex-shrink-0 flex items-center gap-1.5 ${active ? 'bg-teal-500 text-white border-teal-500' : 'bg-white border border-slate-200 text-text-secondary hover:border-teal-300 hover:text-teal-500'}`;
     });
 }
 

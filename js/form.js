@@ -14,9 +14,9 @@ function colorHasProgress(det) {
 function renderPriceSelect() {
     const selectEl = document.getElementById('f-price-select');
     selectEl.innerHTML = '';
-    
+
     const activePrices = prices.filter(p => p.isActive);
-    
+
     if (activePrices.length > 0) {
         const optGroup = document.createElement('optgroup');
         optGroup.label = "Giá theo bảng (đã bật hiển thị)";
@@ -35,9 +35,9 @@ function renderPriceSelect() {
     customOption.value = 'CUSTOM';
     customOption.textContent = "Tùy chỉnh (Tự nhập giá)...";
     customGroup.appendChild(customOption);
-    
+
     selectEl.appendChild(customGroup);
-    
+
     handlePriceSelectChange();
 }
 
@@ -77,7 +77,7 @@ function updateFinalPriceDisplay() {
 function handlePriceSelectChange() {
     const selectVal = document.getElementById('f-price-select').value;
     const customContainer = document.getElementById('f-custom-price-container');
-    
+
     if (selectVal === 'CUSTOM') {
         customContainer.classList.remove('hidden');
     } else {
@@ -92,7 +92,7 @@ function autoSetPrice() {
     const gender = document.querySelector('input[name="f-gender"]:checked').value;
     const checkedColors = document.querySelectorAll('input[name="f-colors"]:checked');
     const numColors = checkedColors.length;
-    
+
     if (numColors === 0) {
         updateFinalPriceDisplay();
         return;
@@ -101,7 +101,7 @@ function autoSetPrice() {
     const activePrices = prices.filter(p => p.isActive);
     const match = activePrices.find(p => p.gender === gender);
     const selectEl = document.getElementById('f-price-select');
-    
+
     let found = false;
     if (match) {
         for (let i = 0; i < selectEl.options.length; i++) {
@@ -112,7 +112,7 @@ function autoSetPrice() {
             }
         }
     }
-    
+
     if (!found) {
         selectEl.value = 'CUSTOM';
         document.getElementById('f-custom-price').value = match ? match.price : 0;
@@ -123,7 +123,7 @@ function autoSetPrice() {
 
 function handleFormSubmit(e) {
     e.preventDefault();
-    
+
     const type = document.getElementById('f-type').value;
     const id = document.getElementById('f-id').value;
     const name = document.getElementById('f-name').value.trim();
@@ -138,7 +138,7 @@ function handleFormSubmit(e) {
     if (type === 'aodai') {
         const checkedColors = document.querySelectorAll('input[name="f-colors"]:checked');
         const errorMsg = document.getElementById('color-error');
-        
+
         if (checkedColors.length === 0) {
             errorMsg.classList.remove('hidden');
             return;
@@ -153,7 +153,7 @@ function handleFormSubmit(e) {
     } else {
         quantity = parseInt(document.getElementById('f-bag-qty').value) || 1;
     }
-    
+
     if (id) {
         // Update
         const idx = orders.findIndex(o => o.id === id);
@@ -161,7 +161,7 @@ function handleFormSubmit(e) {
             orders[idx].name = name;
             orders[idx].group = group;
             orders[idx].price = price;
-            
+
             if (type === 'aodai') {
                 orders[idx].gender = gender;
 
@@ -206,62 +206,13 @@ function handleFormSubmit(e) {
     }
 
     saveData();
-    
+
     // Switch back to appropriate list
     if(type === 'aodai') {
         switchTab('orders-aodai');
     } else {
         switchTab('orders-tui');
     }
-}
-
-function editOrderInfo(id) {
-    closeOrderDetail();
-    const order = orders.find(o => o.id === id);
-    if (!order) return;
-
-    // Vào view form trước (switchTab tự reset form khi chưa có f-id),
-    // rồi mới đổ dữ liệu đơn vào để autoSetPrice không ghi đè giá đã chọn
-    switchTab(`form-${order.type}`);
-
-    document.getElementById('f-id').value = order.id;
-    document.getElementById('f-name').value = order.name;
-    document.getElementById('f-group').value = order.group;
-
-    if (order.type === 'aodai') {
-        document.querySelector(`input[name="f-gender"][value="${order.gender}"]`).checked = true;
-        order.colors.forEach(c => {
-            const cb = document.querySelector(`input[name="f-colors"][value="${c}"]`);
-            if(cb) cb.checked = true;
-        });
-
-        const numColors = order.colors.length || 1;
-        const unitPrice = order.price / numColors;
-
-        const selectEl = document.getElementById('f-price-select');
-        let foundPrice = false;
-        for (let i = 0; i < selectEl.options.length; i++) {
-            if (selectEl.options[i].value == unitPrice) {
-                selectEl.selectedIndex = i;
-                foundPrice = true;
-                break;
-            }
-        }
-        if (!foundPrice) {
-            selectEl.value = 'CUSTOM';
-            document.getElementById('f-custom-price').value = unitPrice;
-        }
-        handlePriceSelectChange();
-
-    } else {
-        document.getElementById('f-bag-qty').value = order.quantity;
-        updateFinalPriceDisplay();
-    }
-
-    document.getElementById('f-cancel-btn').classList.remove('hidden');
-    document.getElementById('form-desktop-title').innerText = 'Chỉnh sửa thông tin cơ bản';
-    document.getElementById('mobile-title').innerText = "Chỉnh sửa đơn";
-    document.getElementById('desktop-title').innerText = "Chỉnh sửa đơn hàng";
 }
 
 function cancelEdit() {
@@ -277,9 +228,9 @@ function resetFormFieldsOnly() {
     document.getElementById('f-type').value = typeCache;
     document.getElementById('color-error').classList.add('hidden');
     document.getElementById('f-cancel-btn').classList.add('hidden');
-    document.getElementById('form-desktop-title').innerText = 'Thêm đơn mới';
-    
-    if (typeCache === 'aodai') handlePriceSelectChange(); 
+    // Tiêu đề form do switchFormType đặt theo loại đơn ("Thêm đơn Áo dài mới"...),
+    // không set tiêu đề chung ở đây (trước đây gọi form-desktop-title không tồn tại làm crash)
+
+    if (typeCache === 'aodai') handlePriceSelectChange();
     if (typeCache === 'tui') updateFinalPriceDisplay();
 }
-

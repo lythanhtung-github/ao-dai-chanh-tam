@@ -7,25 +7,53 @@ function toggleSidebar() {
         sidebar.classList.remove('-translate-x-full');
         overlay.classList.remove('hidden');
         setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+        document.body.style.overflow = 'hidden';
     } else {
         sidebar.classList.add('-translate-x-full');
         overlay.classList.add('opacity-0');
         setTimeout(() => overlay.classList.add('hidden'), 300);
+        document.body.style.overflow = '';
     }
 }
 
-function toggleMenu(menuId, iconId) {
+function toggleSidebarMenu(menuId, iconId) {
     const menu = document.getElementById(menuId);
     const icon = document.getElementById(iconId);
-    if (menu.classList.contains('hidden')) {
+    const btn = icon ? icon.closest('button') : null;
+    
+    if (!menu || !icon) return;
+    
+    const isOpen = menu.classList.contains('menu-open');
+    
+    // Get the inner content to calculate height
+    const content = menu.querySelector('div');
+    const contentHeight = content ? content.scrollHeight : 0;
+    
+    if (!isOpen) {
+        // Opening: remove hidden, force reflow, then set max-height
         menu.classList.remove('hidden');
-        menu.classList.add('flex');
+        
+        // Force reflow to enable transition
+        menu.offsetHeight;
+        
+        menu.classList.add('menu-open');
+        menu.style.maxHeight = contentHeight + 'px';
         icon.classList.add('rotate-90');
     } else {
-        menu.classList.add('hidden');
-        menu.classList.remove('flex');
+        // Closing: animate max-height to 0, then add hidden
+        menu.style.maxHeight = '0px';
+        menu.classList.remove('menu-open');
         icon.classList.remove('rotate-90');
+        
+        // Wait for transition to complete before hiding
+        setTimeout(() => {
+            if (!menu.classList.contains('menu-open')) {
+                menu.classList.add('hidden');
+            }
+        }, 300);
     }
+    
+    if (btn) btn.setAttribute('aria-expanded', String(!isOpen));
 }
 
 function switchTab(tabId) {
@@ -33,49 +61,52 @@ function switchTab(tabId) {
 
     // Hide all views
     VIEW_IDS.forEach(id => {
-        document.getElementById(`view-${id}`).classList.add('hidden');
-        document.getElementById(`view-${id}`).classList.remove('block');
+        const view = document.getElementById(`view-${id}`);
+        if (view) {
+            view.classList.add('hidden');
+            view.classList.remove('block');
+        }
     });
     
     // Map tabId to View ID and Titles
     let targetView = tabId;
-    let mobileTitle = "";
-    let desktopTitle = "";
+    let pageTitle = "";
 
     if (tabId.startsWith('orders-')) {
         targetView = 'orders';
         currentListType = tabId.split('-')[1]; // 'aodai' or 'tui'
-        mobileTitle = currentListType === 'aodai' ? "Đơn Áo Dài" : "Đơn Túi";
-        desktopTitle = currentListType === 'aodai' ? "Danh sách đơn Áo Dài" : "Danh sách đơn Túi";
+        pageTitle = currentListType === 'aodai' ? "Đơn Áo Dài" : "Đơn Túi";
         currentPage = 1;
     } else if (tabId.startsWith('form-')) {
         targetView = 'form';
         const formType = tabId.split('-')[1];
         switchFormType(formType);
-        mobileTitle = formType === 'aodai' ? "Thêm đơn Áo dài" : "Thêm đơn Túi";
-        desktopTitle = formType === 'aodai' ? "Thêm đơn Áo dài mới" : "Thêm đơn Túi mới";
+        pageTitle = formType === 'aodai' ? "Thêm đơn Áo dài" : "Thêm đơn Túi";
     } else if (tabId === 'dashboard') {
-        mobileTitle = "Tổng quan";
-        desktopTitle = "Tổng quan hệ thống";
+        pageTitle = "Tổng quan";
     } else if (tabId === 'prices') {
-        mobileTitle = "Bảng giá";
-        desktopTitle = "Quản lý Bảng Giá";
+        pageTitle = "Bảng giá";
     }
 
     // Show target
-    document.getElementById(`view-${targetView}`).classList.remove('hidden');
-    document.getElementById(`view-${targetView}`).classList.add('block');
+    const targetViewEl = document.getElementById(`view-${targetView}`);
+    if (targetViewEl) {
+        targetViewEl.classList.remove('hidden');
+        targetViewEl.classList.add('block');
+    }
     
-    document.getElementById('mobile-title').innerText = mobileTitle;
-    document.getElementById('desktop-title').innerText = desktopTitle;
+    // Update page title
+    document.getElementById('page-title').innerText = pageTitle;
 
     // Reset scroll
-    document.getElementById('main-scroll').scrollTop = 0;
+    document.getElementById('page-content').scrollTop = 0;
 
     // Update Nav Styles
     updateNavStyles(tabId);
 
     // Execute specific logic
+    // Lưu ý: phân trang, thanh tổng kết, empty-state đều nằm BÊN TRONG #view-orders
+    // => tự động ẩn/hiện cùng view, không cần toggle thủ công ở đây.
     if(tabId === 'dashboard') renderDashboard();
     if(tabId.startsWith('orders-')) renderOrders();
     if(tabId === 'prices') renderPrices();
@@ -84,54 +115,112 @@ function switchTab(tabId) {
     }
 
     // Close sidebar on mobile after clicking
-    if (window.innerWidth < 768 && !document.getElementById('sidebar').classList.contains('-translate-x-full')) {
+    if (window.innerWidth < 1024 && !document.getElementById('sidebar').classList.contains('-translate-x-full')) {
         toggleSidebar();
     }
 }
 
 function updateNavStyles(activeTab) {
-    const allNavs = document.querySelectorAll('.nav-item');
+    // Clear ALL active states from menu items AND submenu items
+    const allNavs = document.querySelectorAll('.sidebar-item, .submenu-item');
     allNavs.forEach(btn => {
-        btn.classList.remove('bg-sky-50', 'text-sky-600', 'bg-amber-50', 'text-amber-600', 'bg-indigo-50', 'text-indigo-600');
-        btn.classList.add('text-slate-500');
+        btn.classList.remove('active', 'bg-sidebar-active', 'text-white', 'bg-white/5');
+        btn.classList.add('text-[var(--text-sidebar)]');
     });
 
+    // Also clear submenu items that might have active styles
+    document.querySelectorAll('.submenu-item').forEach(item => {
+        item.classList.remove('bg-white/5', 'text-white');
+        item.style.color = 'var(--text-submenu)';
+    });
+
+    // Set active state for the clicked tab
     const activeBtn = document.getElementById(`nav-${activeTab}`);
     if (activeBtn) {
-        activeBtn.classList.remove('text-slate-500', 'hover:bg-slate-50');
-        if (activeTab.includes('tui')) {
-            activeBtn.classList.add('bg-amber-50', 'text-amber-600');
-        } else {
-            activeBtn.classList.add('bg-sky-50', 'text-sky-600');
-        }
+        activeBtn.classList.add('active', 'bg-sidebar-active', 'text-white');
+        activeBtn.classList.remove('text-[var(--text-sidebar)]');
     }
 }
 
 function switchFormType(type) {
     document.getElementById('f-type').value = type;
-    
+
     const btnSubmit = document.getElementById('f-submit-btn');
-    
+    const formTitle = document.getElementById('form-title');
+
     if (type === 'aodai') {
         document.getElementById('form-section-aodai').classList.remove('hidden');
         document.getElementById('form-section-aodai').classList.add('block');
         document.getElementById('form-section-tui').classList.add('hidden');
         document.getElementById('form-section-tui').classList.remove('block');
-        
-        btnSubmit.classList.remove('bg-amber-500', 'hover:bg-amber-600', 'active:bg-amber-700');
-        btnSubmit.classList.add('bg-sky-500', 'hover:bg-sky-600', 'active:bg-sky-700');
-        
+
+        if (formTitle) formTitle.innerText = document.getElementById('f-id').value ? 'Chỉnh sửa đơn Áo dài' : 'Thêm đơn Áo dài mới';
+
         autoSetPrice();
     } else {
         document.getElementById('form-section-aodai').classList.add('hidden');
         document.getElementById('form-section-aodai').classList.remove('block');
         document.getElementById('form-section-tui').classList.remove('hidden');
         document.getElementById('form-section-tui').classList.add('block');
-        
-        btnSubmit.classList.remove('bg-sky-500', 'hover:bg-sky-600', 'active:bg-sky-700');
-        btnSubmit.classList.add('bg-amber-500', 'hover:bg-amber-600', 'active:bg-amber-700');
-        
+
+        if (formTitle) formTitle.innerText = document.getElementById('f-id').value ? 'Chỉnh sửa đơn Túi' : 'Thêm đơn Túi mới';
+
         updateFinalPriceDisplay();
     }
 }
 
+// Toggle dropdown menus
+function toggleDropdown(dropdownId) {
+    const dropdown = document.getElementById(dropdownId);
+    const isOpen = !dropdown.classList.contains('hidden');
+    
+    // Close all other dropdowns
+    document.querySelectorAll('[id$="-dropdown"]').forEach(d => {
+        if (d.id !== dropdownId) d.classList.add('hidden');
+    });
+    
+    if (isOpen) {
+        dropdown.classList.add('hidden');
+    } else {
+        dropdown.classList.remove('hidden');
+    }
+}
+
+// Close dropdowns when clicking outside
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('[onclick^="toggleDropdown"]') && !e.target.closest('[id$="-dropdown"]')) {
+        document.querySelectorAll('[id$="-dropdown"]').forEach(d => d.classList.add('hidden'));
+    }
+});
+
+// Handle primary action button
+function handlePrimaryAction() {
+    const currentType = document.getElementById('f-type').value || currentListType || 'aodai';
+    switchTab(`form-${currentType}`);
+}
+
+// Toggle fullscreen
+function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+        document.exitFullscreen().catch(() => {});
+    }
+}
+
+// Mark all notifications as read
+function markAllRead() {
+    const badge = document.getElementById('notif-badge');
+    if (badge) {
+        badge.classList.add('hidden');
+        showToast('Đã đánh dấu tất cả đã đọc');
+    }
+}
+
+// Logout
+function logout() {
+    if (confirm('Bạn có chắc muốn đăng xuất?')) {
+        showToast('Đăng xuất thành công');
+        // Add logout logic here
+    }
+}

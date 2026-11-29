@@ -5,30 +5,20 @@ function openOrderDetail(id) {
     currentDetailOrderId = id;
     renderOrderDetail();
     const modal = document.getElementById('order-detail-modal');
-    const content = document.getElementById('order-detail-content');
     modal.classList.remove('hidden');
     setTimeout(() => {
         modal.classList.remove('opacity-0');
-        if (window.innerWidth >= 768) {
-            content.classList.remove('scale-95');
-        } else {
-            content.classList.remove('translate-y-full');
-        }
     }, 10);
+    document.body.style.overflow = 'hidden';
 }
 
 function closeOrderDetail() {
     const modal = document.getElementById('order-detail-modal');
-    const content = document.getElementById('order-detail-content');
     modal.classList.add('opacity-0');
-    if (window.innerWidth >= 768) {
-        content.classList.add('scale-95');
-    } else {
-        content.classList.add('translate-y-full');
-    }
     setTimeout(() => {
         modal.classList.add('hidden');
         currentDetailOrderId = null;
+        document.body.style.overflow = '';
     }, 300);
 }
 
@@ -45,43 +35,66 @@ function renderOrderDetail() {
     const escStatus = escapeHtml(order.status);
 
     let progressHtml = '';
-    
+    let colorPillsHtml = '';
+
     if (order.type === 'aodai') {
+        // Chip màu gọn đặt trên header tiến độ: chạm để thêm/bớt màu, tổng tiền tự cập nhật
+        const selectedColors = order.colors || [];
+        const allColors = [...Object.keys(COLOR_MAP)];
+        selectedColors.forEach(c => {
+            if (!allColors.includes(c)) allColors.push(c); // màu cũ không có trong bảng màu vẫn hiển thị
+        });
+        colorPillsHtml = allColors.map(c => {
+            const sel = selectedColors.includes(c);
+            const colorBg = COLOR_MAP[c] || 'bg-slate-300';
+            const label = c.charAt(0) + c.slice(1).toLowerCase();
+            return `<button type="button" onclick="toggleDetailColor('${order.id}', '${c}')" aria-pressed="${sel}" title="Mỗi màu = 1 áo — chạm để thêm/bớt màu" class="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-full text-[12.5px] font-semibold transition-all cursor-pointer" style="border: 1.5px solid ${sel ? '#00B5B8' : '#E2E8F0'}; background: ${sel ? '#F0FDFA' : '#FFFFFF'}; color: ${sel ? '#0D9488' : '#94A3B8'};"><span class="w-3 h-3 rounded-full ${colorBg}"></span>${label}<i class="fa-solid ${sel ? 'fa-check' : 'fa-plus'} text-[9px]"></i></button>`;
+        }).join('');
+
         order.colors.forEach(c => {
             const det = order.chi_tiet_mau[c];
+            const colorBg = COLOR_MAP[c] || 'bg-slate-300';
             progressHtml += `
-                <div class="border border-slate-100 rounded-xl p-4 mb-3 flex flex-col sm:flex-row justify-between sm:items-start gap-3 bg-white shadow-sm">
-                    <div class="flex items-center gap-2 mb-2 sm:mb-0 sm:w-1/4 sm:mt-3">
-                        <div class="w-5 h-5 rounded-full ${COLOR_MAP[c]} shadow-inner"></div>
-                        <span class="font-bold text-slate-800">Màu ${c}</span>
+                <div class="border border-slate-200 rounded-lg overflow-hidden mb-2.5 bg-white transition-all" style="border: 1px solid #E2E8F0; border-radius: 10px;">
+                    <!-- Tầng 1: Header màu áo -->
+                    <div class="flex items-center gap-2.5 px-3 py-2.5 border-b border-slate-100" style="border-bottom: 1px solid #F1F5F9;">
+                        <span class="w-4 h-4 rounded-full flex-shrink-0 ring-2 ring-white shadow ${colorBg}"></span>
+                        <span class="font-semibold text-slate-800 text-[15px]">Màu ${c}</span>
                     </div>
-                    <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 flex-1 flex-wrap sm:justify-end">
-                        <div class="flex flex-col gap-1.5 p-2.5 rounded-lg bg-slate-50 border border-slate-100 w-full sm:w-auto transition-all">
-                            <label class="flex items-center gap-3 text-sm cursor-pointer">
-                                <input type="checkbox" onchange="toggleColorState('${order.id}', '${c}', 'nhan_tho', this.checked)" ${det.nhan_tho ? 'checked' : ''} class="w-5 h-5 text-sky-500 rounded border-slate-300 focus:ring-sky-500">
-                                <span class="font-semibold ${det.nhan_tho ? 'text-slate-800' : 'text-slate-500'}">Nhận từ thợ</span>
+
+                    <!-- Tầng 2: 3 trạng thái ngang - cuộn ngang trên mobile -->
+                    <div class="flex flex-nowrap gap-2.5 p-3 overflow-x-auto" style="gap: 10px; -webkit-overflow-scrolling: touch;">
+                        <!-- Nhận từ thợ -->
+                        <div class="flex flex-col justify-between gap-2 p-2.5 rounded-lg transition-all flex-shrink-0" style="background: ${det.nhan_tho ? '#F0FDFA' : '#F8FAFC'}; border: 1px solid ${det.nhan_tho ? '#00B5B8' : '#E2E8F0'}; border-radius: 8px; min-width: 130px;">
+                            <label class="flex items-center gap-2 cursor-pointer" style="font-size: 13.5px; font-weight: 500;">
+                                <input type="checkbox" onchange="toggleColorState('${order.id}', '${c}', 'nhan_tho', this.checked)" ${det.nhan_tho ? 'checked' : ''} class="w-4 h-4 text-sky-600 rounded border-slate-300 focus:ring-sky-600 accent-sky-600">
+                                <span class="${det.nhan_tho ? 'text-slate-800' : 'text-slate-600'}">Nhận từ thợ</span>
                             </label>
-                            ${det.nhan_tho ? `
-                                <input type="date" onchange="updateColorDate('${order.id}', '${c}', 'ngay_nhan_tho', this.value)" value="${parseDateToInputFormat(det.ngay_nhan_tho)}" class="mt-1 text-[13px] font-medium px-2.5 py-1.5 border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-sky-500 text-slate-700 bg-white w-full cursor-pointer">
-                            ` : ''}
+                            <div class="relative">
+                                <input type="date" onchange="updateColorDate('${order.id}', '${c}', 'ngay_nhan_tho', this.value)" value="${toInputDate(det.ngay_nhan_tho || '')}" ${det.nhan_tho ? '' : 'disabled'} title="${det.ngay_nhan_tho || 'Chưa cập nhật'}" class="w-full h-[32px] px-2.5 py-1 rounded-md text-sm transition-all focus:outline-none focus:ring-1 focus:ring-sky-500" style="border: 1px solid ${det.nhan_tho ? '#00B5B8' : '#CBD5E1'}; border-radius: 6px; font-size: 13px; background: ${det.nhan_tho ? '#FFFFFF' : '#F1F5F9'}; color: ${det.nhan_tho ? '#334155' : '#94A3B8'}; cursor: ${det.nhan_tho ? 'pointer' : 'not-allowed'};">
+                            </div>
                         </div>
-                        <div class="flex flex-col gap-1.5 p-2.5 rounded-lg bg-slate-50 border border-slate-100 w-full sm:w-auto transition-all">
-                            <label class="flex items-center gap-3 text-sm cursor-pointer">
-                                <input type="checkbox" onchange="toggleColorState('${order.id}', '${c}', 'giao_khach', this.checked)" ${det.giao_khach ? 'checked' : ''} class="w-5 h-5 text-emerald-500 rounded border-slate-300 focus:ring-emerald-500">
-                                <span class="font-semibold ${det.giao_khach ? 'text-slate-800' : 'text-slate-500'}">Giao khách</span>
+
+                        <!-- Giao khách -->
+                        <div class="flex flex-col justify-between gap-2 p-2.5 rounded-lg transition-all flex-shrink-0" style="background: ${det.giao_khach ? '#F0FDFA' : '#F8FAFC'}; border: 1px solid ${det.giao_khach ? '#00B5B8' : '#E2E8F0'}; border-radius: 8px; min-width: 130px;">
+                            <label class="flex items-center gap-2 cursor-pointer" style="font-size: 13.5px; font-weight: 500;">
+                                <input type="checkbox" onchange="toggleColorState('${order.id}', '${c}', 'giao_khach', this.checked)" ${det.giao_khach ? 'checked' : ''} class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-600 accent-emerald-600">
+                                <span class="${det.giao_khach ? 'text-slate-800' : 'text-slate-600'}">Giao khách</span>
                             </label>
-                            ${det.giao_khach ? `
-                                <input type="date" onchange="updateColorDate('${order.id}', '${c}', 'ngay_giao', this.value)" value="${parseDateToInputFormat(det.ngay_giao)}" class="mt-1 text-[13px] font-medium px-2.5 py-1.5 border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-emerald-500 text-slate-700 bg-white w-full cursor-pointer">
-                            ` : ''}
+                            <div class="relative">
+                                <input type="date" onchange="updateColorDate('${order.id}', '${c}', 'ngay_giao', this.value)" value="${toInputDate(det.ngay_giao || '')}" ${det.giao_khach ? '' : 'disabled'} title="${det.ngay_giao || 'Chưa cập nhật'}" class="w-full h-[32px] px-2.5 py-1 rounded-md text-sm transition-all focus:outline-none focus:ring-1 focus:ring-emerald-500" style="border: 1px solid ${det.giao_khach ? '#00B5B8' : '#CBD5E1'}; border-radius: 6px; font-size: 13px; background: ${det.giao_khach ? '#FFFFFF' : '#F1F5F9'}; color: ${det.giao_khach ? '#334155' : '#94A3B8'}; cursor: ${det.giao_khach ? 'pointer' : 'not-allowed'};">
+                            </div>
                         </div>
-                        <div class="flex flex-col gap-1.5 p-2.5 rounded-lg bg-slate-50 border border-slate-100 w-full sm:w-auto transition-all">
-                            <label class="flex items-center gap-3 text-sm cursor-pointer">
-                                <input type="checkbox" onchange="toggleColorState('${order.id}', '${c}', 'gui_tien_tho', this.checked)" ${det.gui_tien_tho ? 'checked' : ''} class="w-5 h-5 text-purple-500 rounded border-slate-300 focus:ring-purple-500">
-                                <span class="font-semibold ${det.gui_tien_tho ? 'text-slate-800' : 'text-slate-500'}">Gửi tiền thợ</span>
+
+                        <!-- Gửi tiền thợ -->
+                        <div class="flex flex-col justify-between gap-2 p-2.5 rounded-lg transition-all flex-shrink-0" style="background: ${det.gui_tien_tho ? '#F0FDFA' : '#F8FAFC'}; border: 1px solid ${det.gui_tien_tho ? '#00B5B8' : '#E2E8F0'}; border-radius: 8px; min-width: 130px;">
+                            <label class="flex items-center gap-2 cursor-pointer" style="font-size: 13.5px; font-weight: 500;">
+                                <input type="checkbox" onchange="toggleColorState('${order.id}', '${c}', 'gui_tien_tho', this.checked)" ${det.gui_tien_tho ? 'checked' : ''} class="w-4 h-4 text-purple-500 rounded border-slate-300 focus:ring-purple-500 accent-purple-500">
+                                <span class="${det.gui_tien_tho ? 'text-slate-800' : 'text-slate-600'}">Gửi tiền thợ</span>
                             </label>
-                            ${det.gui_tien_tho ? `
-                                <input type="date" onchange="updateColorDate('${order.id}', '${c}', 'ngay_gui_tien', this.value)" value="${parseDateToInputFormat(det.ngay_gui_tien)}" class="mt-1 text-[13px] font-medium px-2.5 py-1.5 border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-purple-500 text-slate-700 bg-white w-full cursor-pointer">
-                            ` : ''}
+                            <div class="relative">
+                                <input type="date" onchange="updateColorDate('${order.id}', '${c}', 'ngay_gui_tien', this.value)" value="${toInputDate(det.ngay_gui_tien || '')}" ${det.gui_tien_tho ? '' : 'disabled'} title="${det.ngay_gui_tien || 'Chưa cập nhật'}" class="w-full h-[32px] px-2.5 py-1 rounded-md text-sm transition-all focus:outline-none focus:ring-1 focus:ring-purple-500" style="border: 1px solid ${det.gui_tien_tho ? '#00B5B8' : '#CBD5E1'}; border-radius: 6px; font-size: 13px; background: ${det.gui_tien_tho ? '#FFFFFF' : '#F1F5F9'}; color: ${det.gui_tien_tho ? '#334155' : '#94A3B8'}; cursor: ${det.gui_tien_tho ? 'pointer' : 'not-allowed'};">
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -90,15 +103,15 @@ function renderOrderDetail() {
     } else {
         // Bags Progress
         progressHtml = `
-            <div class="border border-slate-100 rounded-xl p-4 mb-3 flex flex-col md:flex-row justify-between md:items-center bg-white shadow-sm gap-4">
+            <div class="border border-slate-200/70 rounded-lg p-3 mb-2.5 flex flex-col md:flex-row justify-between md:items-center bg-white/60 gap-4">
                 <div>
-                    <div class="text-sm text-slate-500 font-medium mb-1">Số lượng túi đã giao</div>
-                    <div class="font-black text-2xl text-slate-800">${order.delivered_quantity || 0} <span class="text-base text-slate-400 font-medium">/ ${order.quantity} túi</span></div>
+                    <div class="text-sm text-slate-500 font-medium mb-0.5">Số lượng túi đã giao</div>
+                    <div class="text-2xl text-slate-900 tabular-nums">${order.delivered_quantity || 0} <span class="text-base text-slate-400 font-sans font-medium">/ ${order.quantity} túi</span></div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button onclick="updateBagDelivery('${order.id}', -1)" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold transition-colors"><i class="fa-solid fa-minus"></i></button>
-                    <button onclick="updateBagDelivery('${order.id}', 1)" class="w-10 h-10 rounded-full bg-amber-100 hover:bg-amber-200 flex items-center justify-center text-amber-600 font-bold transition-colors"><i class="fa-solid fa-plus"></i></button>
-                    <button onclick="updateBagDelivery('${order.id}', 'ALL')" class="ml-2 px-4 py-2 bg-emerald-50 text-emerald-600 font-bold text-sm rounded-lg hover:bg-emerald-100 transition-colors border border-emerald-200">Giao hết</button>
+                    <button onclick="updateBagDelivery('${order.id}', -1)" aria-label="Giảm số túi đã giao" class="w-11 h-11 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 flex items-center justify-center text-slate-600 font-semibold transition-colors"><i class="fa-solid fa-minus text-sm"></i></button>
+                    <button onclick="updateBagDelivery('${order.id}', 1)" aria-label="Tăng số túi đã giao" class="w-11 h-11 rounded-lg bg-amber-100 hover:bg-amber-200 active:bg-amber-300 flex items-center justify-center text-amber-800 font-semibold transition-colors"><i class="fa-solid fa-plus text-sm"></i></button>
+                    <button onclick="updateBagDelivery('${order.id}', 'ALL')" class="ml-2 px-4 min-h-[44px] bg-emerald-50 text-emerald-700 font-semibold text-sm rounded-lg hover:bg-emerald-100 active:bg-emerald-200 transition-colors border border-emerald-200/80">Giao hết</button>
                 </div>
             </div>
         `;
@@ -106,107 +119,121 @@ function renderOrderDetail() {
 
     let historyHtml = '';
     if (order.lich_su_thanh_toan && order.lich_su_thanh_toan.length > 0) {
-        historyHtml = `<div class="mt-3 space-y-2">`;
+        historyHtml = `<div>`;
         order.lich_su_thanh_toan.forEach((p, idx) => {
-            const methodBadge = p.phuong_thuc === 'Chuyển khoản' 
-                ? `<span class="ml-2 px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-700 border border-sky-200">Chuyển khoản</span>`
-                : `<span class="ml-2 px-2 py-0.5 rounded text-[10px] font-bold bg-orange-100 text-orange-700 border border-orange-200">Tiền mặt</span>`;
+            const methodBadge = p.phuong_thuc === 'Chuyển khoản'
+                ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/80">Chuyển khoản</span>`
+                : `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-50 text-orange-700 border border-orange-200/80">Tiền mặt</span>`;
 
             historyHtml += `
-                <div class="flex justify-between items-center text-sm p-3 bg-slate-50 border border-slate-100 rounded-lg gap-2">
+                <div class="flex justify-between items-center text-sm py-2.5 border-b border-dashed border-slate-300/60">
                     <div class="text-slate-500 font-medium flex items-center flex-wrap gap-1">
-                        <i class="fa-regular fa-clock mr-1"></i>
-                        <input type="date" onchange="updatePaymentDate('${order.id}', ${idx}, this.value)" value="${escapeHtml(parseDateToInputFormat(p.ngay))}" title="Chỉnh sửa ngày nộp tiền" class="text-[13px] font-medium px-2 py-1 border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-sky-500 text-slate-700 bg-white cursor-pointer">
+                        <i class="fa-regular fa-clock mr-1 text-slate-300"></i>
+                        <div class="relative">
+                                    <input type="text" onchange="updatePaymentDate('${order.id}', ${idx}, this.value)" value="${escapeHtml(formatDisplayDate(p.ngay))}" placeholder="dd/mm/yyyy" title="Chỉnh sửa ngày nộp tiền" class="text-xs font-medium px-2 py-1 pr-8 border border-slate-300/80 rounded-md focus:outline-none focus:border-sky-500 text-slate-700 bg-white cursor-pointer tabular-nums" inputmode="numeric" maxlength="10">
+                                    <button type="button" onclick="openDatePicker(this)" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-sky-600" aria-label="Chọn ngày"><i class="fa-solid fa-calendar-days text-xs"></i></button>
+                                    <input type="date" class="absolute inset-0 opacity-0 pointer-events-none" onchange="this.previousElementSibling.value = formatDisplayDate(this.value); updatePaymentDate('${order.id}', ${idx}, formatDisplayDate(this.value)); this.classList.add('pointer-events-none');">
+                                </div>
                         ${p.phuong_thuc ? methodBadge : ''}
                     </div>
-                    <div class="font-bold text-slate-700 whitespace-nowrap">${formatMoney(p.so_tien)}</div>
+                    <div class="font-semibold text-slate-800 whitespace-nowrap tabular-nums">${formatMoney(p.so_tien)}</div>
                 </div>
             `;
         });
         historyHtml += `</div>`;
     } else {
-        historyHtml = `<p class="text-sm text-slate-400 mt-2 italic font-medium">Chưa có lịch sử giao dịch.</p>`;
+        historyHtml = `<p class="text-sm text-slate-400 mt-2 italic">Chưa có lịch sử giao dịch.</p>`;
     }
 
     body.innerHTML = `
-        <div class="mb-6 flex justify-between items-start">
-            <div>
-                <h4 class="font-bold text-xl text-slate-900">${escName}</h4>
-                <p class="text-sm text-slate-500 font-medium">${order.gender ? escapeHtml(order.gender) + ' • ' : ''}${escGroup}</p>
-                <span class="inline-block mt-2 px-2.5 py-1 rounded-md text-[11px] font-bold ${style.bg} ${style.text}">
-                    ${escStatus}
-                </span>
+        <div class="mb-5">
+            <div class="flex items-center gap-2">
+                <div id="detail-name-wrap" class="min-w-0 flex-1">
+                    <h4 class="text-[20px] leading-tight text-slate-900">${escName}</h4>
+                </div>
+                <button onclick="startEditOrderName('${order.id}')" title="Đổi tên khách" aria-label="Đổi tên khách" class="p-2 rounded-md text-slate-400 hover:text-sky-600 hover:bg-sky-50 active:bg-sky-100 transition-colors flex-shrink-0">
+                    <i class="fa-solid fa-pen text-xs"></i>
+                </button>
             </div>
-            <button onclick="editOrderInfo('${order.id}')" class="text-slate-500 hover:text-sky-600 hover:bg-sky-50 bg-slate-100 p-2 px-3 rounded-lg text-sm font-semibold transition-colors">
-                <i class="fa-solid fa-pen"></i> Sửa
-            </button>
+            <div class="flex items-center flex-wrap gap-x-2 gap-y-1 mt-1.5">
+                <p class="text-sm text-slate-500 font-medium">${order.gender ? escapeHtml(order.gender) + ' • ' : ''}${escGroup}</p>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${style.bg} ${style.text}">${escStatus}</span>
+            </div>
         </div>
 
-        <!-- Section 1: Progress -->
-        <div class="mb-8">
-            <h5 class="text-sm font-bold text-slate-800 mb-3 border-b border-slate-100 pb-2">
-                <i class="fa-solid ${order.type === 'aodai' ? 'fa-shirt text-sky-500' : 'fa-bag-shopping text-amber-500'} mr-1"></i> Tiến độ áo / Túi
+        <!-- Tiến độ (chip màu nằm ngay trên header) -->
+        <div class="mb-5">
+            <h5 class="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400 mb-2.5 pb-2 border-b-2 border-slate-900/60 flex items-center justify-between flex-wrap gap-2">
+                <span class="flex-shrink-0"><i class="fa-solid ${order.type === 'aodai' ? 'fa-shirt' : 'fa-bag-shopping'} mr-1.5"></i>${order.type === 'aodai' ? 'Tiến độ áo' : 'Tiến độ túi'}</span>
+                ${colorPillsHtml ? `<span class="flex items-center gap-1.5 flex-wrap normal-case tracking-normal">${colorPillsHtml}</span>` : ''}
             </h5>
             ${progressHtml}
         </div>
 
-        <!-- Section 2: Payment -->
-        <div class="mb-6">
-            <h5 class="text-sm font-bold text-slate-800 mb-3 border-b border-slate-100 pb-2"><i class="fa-solid fa-wallet mr-1 text-slate-400"></i> Thanh toán của Khách</h5>
-            
-            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4 flex justify-between items-center shadow-sm">
+        <!-- Thanh toán -->
+        <div class="mb-5">
+            <h5 class="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400 mb-2.5 pb-2 border-b-2 border-slate-900/60"><i class="fa-solid fa-wallet mr-1.5"></i>Thanh toán của khách</h5>
+
+            <div class="flex justify-between items-center py-3 border-b border-slate-300/60 mb-3">
                 <div>
-                    <div class="text-xs font-bold text-slate-500 mb-1 tracking-wide">CÒN LẠI CẦN THU</div>
-                    <div class="text-2xl font-bold ${remaining > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatMoney(remaining)}</div>
+                    <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400 mb-0.5">Còn lại cần thu</div>
+                    <div class="text-[22px] leading-tight ${remaining > 0 ? 'text-rose-600' : 'text-emerald-600'} tabular-nums">${formatMoney(remaining)}</div>
                 </div>
                 <div class="text-right">
-                    <div class="text-xs font-bold text-slate-500 mb-1 tracking-wide">TỔNG ĐƠN</div>
-                    <div class="text-sm font-bold text-slate-700">${formatMoney(order.price)}</div>
+                    <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400 mb-0.5">Tổng đơn</div>
+                    <div class="text-lg text-slate-800 tabular-nums">${formatMoney(order.price)}</div>
                 </div>
             </div>
 
             ${remaining > 0 ? `
-                <div class="flex flex-col sm:flex-row gap-2 mb-4">
-                    <input type="number" id="detail-pay-amount" placeholder="Nhập số tiền nộp..." class="flex-1 px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
-                    <!-- Mobile: ngày + hình thức cùng 1 dòng; PC: sm:contents trả về hàng chung với số tiền -->
-                    <div class="flex gap-2 sm:contents">
-                        <input type="date" id="detail-pay-date" value="${parseDateToInputFormat(getTodayFormatted())}" title="Ngày nộp tiền" aria-label="Ngày nộp tiền" class="flex-1 sm:flex-none px-3 py-3 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 text-slate-700 cursor-pointer">
-                        <div class="relative flex-1 sm:flex-initial">
-                            <select id="detail-pay-method" class="w-full sm:w-auto pl-4 pr-10 py-3 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 appearance-none cursor-pointer text-slate-700">
+                <div class="space-y-2.5 mb-3">
+                    <!-- Hàng 1: Số tiền nộp -->
+                    <input type="number" id="detail-pay-amount" inputmode="numeric" placeholder="Nhập số tiền nộp..." aria-label="Số tiền nộp" class="w-full px-4 py-2.5 min-h-[44px] bg-white border border-slate-300/70 rounded-lg text-base md:text-sm focus:outline-none focus:border-sky-500">
+                    
+                    <!-- Hàng 2: Ngày nộp + Hình thức (compact) -->
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <div class="relative flex-1 min-w-[120px]">
+                            <input type="text" id="detail-pay-date" value="${formatDisplayDate(getTodayFormatted())}" placeholder="dd/mm/yyyy" title="Ngày nộp tiền" aria-label="Ngày nộp tiền" class="w-full px-3 py-2 min-h-[40px] pr-9 bg-white border border-slate-300/70 rounded-lg text-sm focus:outline-none focus:border-sky-500 text-slate-700 cursor-pointer" inputmode="numeric" maxlength="10">
+                            <button type="button" onclick="openDatePicker(this)" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-sky-600" aria-label="Chọn ngày"><i class="fa-solid fa-calendar-days text-xs"></i></button>
+                            <input type="date" class="absolute inset-0 opacity-0 pointer-events-none" onchange="document.getElementById('detail-pay-date').value = formatDisplayDate(this.value); this.classList.add('pointer-events-none');">
+                        </div>
+                        <div class="relative flex-1 sm:w-auto min-w-[130px]">
+                            <select id="detail-pay-method" aria-label="Hình thức thanh toán" class="w-full pl-3 pr-9 py-2 min-h-[40px] bg-white border border-slate-300/70 rounded-lg text-sm focus:outline-none focus:border-sky-500 appearance-none cursor-pointer text-slate-700">
                                 <option value="Chuyển khoản" selected>Chuyển khoản</option>
                                 <option value="Tiền mặt">Tiền mặt</option>
                             </select>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 pointer-events-none" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4-4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
                         </div>
                     </div>
-                    <button onclick="addPaymentInstallment('${order.id}')" class="px-5 py-3 ${order.type === 'tui' ? 'bg-amber-500 hover:bg-amber-600' : 'bg-sky-500 hover:bg-sky-600'} text-white font-bold rounded-xl text-sm shadow-sm whitespace-nowrap transition-colors w-full sm:w-auto">Nộp tiền</button>
+
+                    <!-- Hàng 3: Nút Nộp tiền (full width mobile, auto desktop) -->
+                    <button onclick="addPaymentInstallment('${order.id}')" class="w-full sm:w-auto px-5 py-3 min-h-[48px] ${order.type === 'tui' ? 'bg-amber-600 hover:bg-amber-700 active:bg-amber-800' : 'bg-sky-600 hover:bg-sky-700 active:bg-sky-800'} text-white font-semibold rounded-lg text-sm whitespace-nowrap transition-colors">Nộp tiền</button>
                 </div>
             ` : `
-                <div class="mb-4 text-sm font-bold text-emerald-600 bg-emerald-50 p-3 rounded-xl flex items-center gap-2 border border-emerald-100 shadow-sm">
-                    <i class="fa-solid fa-check-circle"></i> Đã thanh toán đủ toàn bộ đơn hàng
+                <div class="mb-3 text-sm font-semibold text-emerald-700 bg-emerald-50/70 p-2.5 rounded-lg flex items-center gap-2 border border-emerald-200/60">
+                    <i class="fa-solid fa-check"></i> Đã thanh toán đủ toàn bộ đơn hàng
                 </div>
             `}
-            
+
             <div>
-                <div class="text-xs font-bold text-slate-500 tracking-wider">LỊCH SỬ THU TIỀN</div>
+                <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400 mb-2">Lịch sử thu tiền</div>
                 ${historyHtml}
             </div>
         </div>
-        
-        <div class="mt-8 border-t border-slate-100 pt-6 flex flex-col gap-3">
-            <button onclick="syncCurrentOrderDetail()" class="w-full bg-sky-500 hover:bg-sky-600 active:bg-sky-700 text-white font-bold py-3.5 px-4 rounded-xl transition-colors shadow-md flex justify-center items-center gap-2">
-                <i class="fa-solid fa-floppy-disk"></i> LƯU
-            </button>
-            
+
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; background: #F8FAFC; border-top: 1px solid #E2E8F0; border-radius: 0 0 12px 12px;">
             ${order.status !== 'HỦY' ? `
-                <button onclick="cancelOrder('${order.id}')" class="text-red-500 text-sm font-bold py-2 px-4 hover:bg-red-50 rounded-lg transition-colors flex items-center justify-center gap-2 mx-auto">
-                    <i class="fa-solid fa-ban"></i> Hủy bỏ đơn hàng
+                <button onclick="cancelOrder('${order.id}')" title="Hủy bỏ đơn hàng" style="background: transparent; border: none; color: #E11D48; font-size: 13.5px; font-weight: 500; padding: 8px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: all 0.2s ease;" onmouseover="this.style.background='#FFF1F2'; this.style.color='#BE123C';" onmouseout="this.style.background='transparent'; this.style.color='#E11D48';">
+                    <i class="fa-solid fa-ban" style="font-size: 13px;"></i> Hủy bỏ đơn hàng
                 </button>
             ` : `
-                <button onclick="restoreOrder('${order.id}')" class="text-emerald-600 text-sm font-bold py-2 px-4 hover:bg-emerald-50 rounded-lg transition-colors flex items-center justify-center gap-2 mx-auto">
-                    <i class="fa-solid fa-rotate-left"></i> Phục hồi đơn hàng
+                <button onclick="restoreOrder('${order.id}')" title="Phục hồi đơn hàng" style="background: transparent; border: none; color: #059669; font-size: 13.5px; font-weight: 500; padding: 8px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: all 0.2s ease;" onmouseover="this.style.background='#ECFDF5'; this.style.color='#047857';" onmouseout="this.style.background='transparent'; this.style.color='#059669';">
+                    <i class="fa-solid fa-rotate-left" style="font-size: 13px;"></i> Phục hồi đơn hàng
                 </button>
             `}
+            <button onclick="syncCurrentOrderDetail()" style="background: #00B5B8; color: #FFFFFF; border: none; height: 40px; padding: 0 24px; min-width: 130px; border-radius: 8px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; box-shadow: 0 2px 4px rgba(0, 181, 184, 0.25); transition: all 0.2s ease;" onmouseover="this.style.background='#009DA0'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 8px rgba(0, 181, 184, 0.3)';" onmouseout="this.style.background='#00B5B8'; this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(0, 181, 184, 0.25)';">
+                <i class="fa-solid fa-floppy-disk" style="font-size: 14px;"></i> LƯU
+            </button>
         </div>
     `;
 }
@@ -243,11 +270,104 @@ function toggleColorState(orderId, color, field, isChecked) {
 function updateColorDate(orderId, color, field, value) {
     const idx = orders.findIndex(o => o.id === orderId);
     if (idx > -1) {
-        orders[idx].chi_tiet_mau[color][field] = formatDateFromInput(value);
+        orders[idx].chi_tiet_mau[color][field] = parseToDDMMYYYY(value);
         saveData();
         markPendingSync(orders[idx].id);
         renderOrderDetail();
     }
+}
+
+// Thêm/bớt màu áo ngay trong màn hình chi tiết; tổng tiền = đơn giá hiện tại × số màu mới
+function toggleDetailColor(orderId, color) {
+    const idx = orders.findIndex(o => o.id === orderId);
+    if (idx === -1) return;
+    const order = orders[idx];
+    const oldColors = order.colors || [];
+    if (oldColors.length === 0) return;
+    const oldCount = oldColors.length;
+    const isRemove = oldColors.includes(color);
+
+    if (isRemove) {
+        if (oldCount === 1) {
+            showToast('Đơn hàng phải có ít nhất 1 màu áo.', 'error');
+            return;
+        }
+        if (colorHasProgress(order.chi_tiet_mau && order.chi_tiet_mau[color])) {
+            if (!confirm(`Màu ${color} đã có tiến độ (nhận thợ/giao khách/gửi tiền) và sẽ bị XÓA nếu tiếp tục. Tiếp tục?`)) return;
+        }
+    }
+
+    // Đơn giá 1 áo = tổng tiền hiện tại / số màu hiện có (tính trước khi thay đổi)
+    const unitPrice = Math.round(order.price / oldCount);
+
+    if (isRemove) {
+        order.colors = oldColors.filter(c => c !== color);
+        if (order.chi_tiet_mau) delete order.chi_tiet_mau[color];
+    } else {
+        order.colors = [...oldColors, color];
+        order.chi_tiet_mau = order.chi_tiet_mau || {};
+        order.chi_tiet_mau[color] = createEmptyColorDetail();
+    }
+    order.price = unitPrice * order.colors.length;
+
+    evaluateOrderStatus(order);
+    saveData();
+    markPendingSync(order.id);
+    renderOrderDetail();
+    renderOrders();
+    showToast(isRemove
+        ? `Đã xóa màu ${color} — Tổng tiền mới: ${formatMoney(order.price)} (Chưa đồng bộ)`
+        : `Đã thêm màu ${color} — Tổng tiền mới: ${formatMoney(order.price)} (Chưa đồng bộ)`, 'info');
+}
+
+// Sửa tên khách ngay trong màn hình chi tiết (bấm icon bút beside tên)
+function startEditOrderName(orderId) {
+    const order = orders.find(o => o.id === orderId);
+    if (!order) return;
+    const wrap = document.getElementById('detail-name-wrap');
+    if (!wrap) return;
+
+    wrap.innerHTML = `
+        <input id="detail-name-input" type="text" value="${escapeHtml(order.name)}" maxlength="120" aria-label="Tên khách hàng"
+            class="w-full px-3 py-1.5 bg-white border border-sky-400 rounded-lg text-[20px] leading-tight text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+    `;
+    const input = document.getElementById('detail-name-input');
+    input.focus();
+    input.select();
+
+    // Enter/blur -> lưu; Escape -> hủy; chặn lưu 2 lần (blur sau Enter)
+    const commitOnce = () => {
+        if (input.dataset.done) return;
+        input.dataset.done = '1';
+        commitOrderName(orderId, input.value);
+    };
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            commitOnce();
+        } else if (e.key === 'Escape') {
+            e.stopPropagation(); // Esc chỉ hủy sửa tên, không đóng modal chi tiết
+            input.dataset.done = '1'; // bỏ qua blur sau khi hủy
+            renderOrderDetail();
+        }
+    });
+    input.addEventListener('blur', commitOnce);
+}
+
+function commitOrderName(orderId, rawValue) {
+    const order = orders.find(o => o.id === orderId);
+    const newName = (rawValue || '').trim();
+    if (!order || !newName || newName === order.name) {
+        renderOrderDetail(); // rỗng hoặc không đổi -> trả về tên cũ
+        return;
+    }
+    order.name = newName;
+    saveData();
+    markPendingSync(order.id);
+    renderOrderDetail();
+    renderOrders();
+    showToast(`Đã đổi tên khách thành "${newName}" (Chưa đồng bộ)`, 'info');
 }
 
 function updateBagDelivery(orderId, action) {
@@ -277,7 +397,7 @@ function addPaymentInstallment(orderId) {
     const dateInput = document.getElementById('detail-pay-date');
     let amt = parseInt(input.value);
     const method = methodSelect ? methodSelect.value : 'Chuyển khoản';
-    const ngay = (dateInput && dateInput.value) ? formatDateFromInput(dateInput.value) : getTodayFormatted();
+    const ngay = (dateInput && dateInput.value) ? parseToDDMMYYYY(dateInput.value) : getTodayFormatted();
 
     if (!amt || amt <= 0) return;
 
@@ -309,7 +429,7 @@ function updatePaymentDate(orderId, index, value) {
         renderOrderDetail(); // bỏ trống -> trả về giá trị cũ
         return;
     }
-    installment.ngay = formatDateFromInput(value);
+    installment.ngay = parseToDDMMYYYY(value);
     saveData();
     markPendingSync(orderId);
     renderOrderDetail();
@@ -321,15 +441,23 @@ function evaluateOrderStatus(order) {
     if (order.status === 'HỦY') return;
 
     const paid = getPaidAmount(order);
+    const isFullyPaid = paid >= order.price;
     
     if (order.type === 'aodai') {
         const totalColors = order.colors.length;
         const delivered = order.colors.filter(c => order.chi_tiet_mau[c]?.giao_khach).length;
         const receivedFromTailor = order.colors.filter(c => order.chi_tiet_mau[c]?.nhan_tho).length;
+        const sentMoneyToTailor = order.colors.filter(c => order.chi_tiet_mau[c]?.gui_tien_tho).length;
 
-        if (delivered === totalColors && paid >= order.price) {
+        // HOÀN TẤT: TẤT CẢ màu đã nhận từ thợ, giao khách, gửi tiền thợ VÀ đã thu đủ tiền
+        const allColorsComplete = delivered === totalColors 
+            && receivedFromTailor === totalColors 
+            && sentMoneyToTailor === totalColors 
+            && isFullyPaid;
+
+        if (allColorsComplete) {
             order.status = 'HOÀN TẤT';
-        } else if (paid > 0 || receivedFromTailor > 0 || delivered > 0) {
+        } else if (paid > 0 || receivedFromTailor > 0 || delivered > 0 || sentMoneyToTailor > 0) {
             order.status = 'ĐANG XỬ LÝ';
         } else {
             order.status = 'MỚI';
@@ -337,7 +465,8 @@ function evaluateOrderStatus(order) {
     } else {
         const delivered = order.delivered_quantity || 0;
         
-        if (delivered >= order.quantity && paid >= order.price) {
+        // Túi: đã giao đủ số lượng VÀ đã thu đủ tiền
+        if (delivered >= order.quantity && isFullyPaid) {
             order.status = 'HOÀN TẤT';
         } else if (paid > 0 || delivered > 0) {
             order.status = 'ĐANG XỬ LÝ';

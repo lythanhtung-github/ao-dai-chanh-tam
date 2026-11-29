@@ -52,20 +52,51 @@ function syncToGoogleSheets(action, order) {
     }
 }
 
+// --- ĐỒNG BỘ BẢNG GIÁ LÊN GOOGLE SHEET (GIA-AO-DAI) ---
+// Cột trên sheet: id, ten_bang_gia, gioi_tinh, nam, tu_ngay, den_ngay, gia_tien, hien_thi
+// Gửi cùng contract với syncToGoogleSheets: { action, sheetName, data }
+function syncPriceToGoogleSheets(action, price) {
+    try {
+        const payload = {
+            action: action,
+            sheetName: SHEET_GIA,
+            data: {
+                id: price.id,
+                ten_bang_gia: price.name,
+                gioi_tinh: price.gender || "",
+                nam: price.year || "",
+                tu_ngay: isoToDMY(price.startDate),
+                den_ngay: isoToDMY(price.endDate),
+                gia_tien: price.price,
+                hien_thi: price.isActive ? 1 : 0
+            }
+        };
+
+        // no-cors như sync đơn hàng: không đọc được phản hồi, coi thành công khi request gửi đi
+        fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify(payload)
+        }).then(() => {
+            console.log('Đã gửi yêu cầu đồng bộ bảng giá lên Cloud:', action, price.id);
+        }).catch(e => {
+            console.error('Lỗi khi đồng bộ bảng giá:', e);
+            showToast('Lỗi khi gửi bảng giá lên Cloud!', 'error');
+        });
+    } catch (error) {
+        console.error('Lỗi hàm syncPriceToGoogleSheets:', error);
+    }
+}
+
 // --- BADGE & THỬ LẠI ĐỒNG BỘ ---
 function updateSyncBadge() {
     const count = pendingSyncIds.length;
-    [['sync-badge', 'sync-badge-count'], ['sync-badge-mobile', 'sync-badge-count-mobile']].forEach(([btnId, countId]) => {
-        const btn = document.getElementById(btnId);
-        const countEl = document.getElementById(countId);
-        if (!btn || !countEl) return;
-        if (count > 0) {
-            btn.classList.remove('hidden');
-            countEl.innerText = count;
-        } else {
-            btn.classList.add('hidden');
-        }
-    });
+    // Badge nằm ở card "Đồng bộ dữ liệu" trên sidebar (index.html: sync-badge-count-sidebar).
+    // Trước đây hàm tìm sync-badge/sync-badge-mobile không tồn tại nên badge không bao giờ hiện.
+    const countEl = document.getElementById('sync-badge-count-sidebar');
+    if (!countEl) return;
+    countEl.classList.toggle('hidden', count === 0);
+    countEl.innerText = count;
 }
 
 function retryPendingSync() {
@@ -121,30 +152,55 @@ function parseGoogleSheetObject(json, type) {
             row.c.forEach((cell, i) => {
                 const header = headers[i];
                 if (header) {
-                    let value = cell ? cell.v : '';
+                    // Ô ngày (ngay_tao): gviz trả v là chuỗi "Date(2026,10,29)",
+                    // giá trị hiển thị đúng ("29/11/2026") nằm ở f — ưu tiên f
+                    let value;
+                    if (!cell) {
+                        value = '';
+                    } else if (header === 'ngay_tao') {
+                        value = (cell.f !== undefined && cell.f !== null && cell.f !== '') ? cell.f : cell.v;
+                    } else {
+                        value = cell.v;
+                    }
                     // Giải mã cột JSON
                     if (header === 'lich_su_thu_tien' || header === 'tien_do_san_pham' || header === 'tien_do_giao_tui') {
                         try {
                             value = value ? JSON.parse(value) : (header === 'lich_su_thu_tien' ? [] : {});
-                        } catch(e) { 
-                            value = header === 'lich_su_thu_tien' ? [] : {}; 
+                        } catch(e) {
+                            value = header === 'lich_su_thu_tien' ? [] : {};
                         }
                     }
                     obj[header] = value;
                 }
             });
 
+            // Chuẩn hóa ngày tạo về dd/mm/yyyy
+            // (hỗ trợ: Date object, chuỗi "Date(y,m,d)" của gviz, dd/mm/yyyy, dd-mm-yyyy, yyyy-mm-dd)
+            let ngayTaoChuan = '';
+            if (obj.ngay_tao instanceof Date && !isNaN(obj.ngay_tao)) {
+                ngayTaoChuan = `${String(obj.ngay_tao.getDate()).padStart(2, '0')}/${String(obj.ngay_tao.getMonth() + 1).padStart(2, '0')}/${obj.ngay_tao.getFullYear()}`;
+            } else if (obj.ngay_tao) {
+                const s = String(obj.ngay_tao).trim();
+                // Phương án dự phòng khi f rỗng: tách trực tiếp chuỗi "Date(2026,10,29)" (tháng tính từ 0)
+                const gviz = s.match(/^Date\((\d{4}),(\d{1,2}),(\d{1,2})\)$/);
+                if (gviz) {
+                    ngayTaoChuan = `${gviz[3].padStart(2, '0')}/${String(Number(gviz[2]) + 1).padStart(2, '0')}/${gviz[1]}`;
+                } else {
+                    ngayTaoChuan = parseToDDMMYYYY(s) || '';
+                }
+            }
+
             // Xử lý fallback an toàn cho mảng lịch sử thanh toán
             let parsedHistory = [];
             if (Array.isArray(obj.lich_su_thu_tien) && obj.lich_su_thu_tien.length > 0) {
                 parsedHistory = obj.lich_su_thu_tien.map(p => ({
-                    ngay: p.ngay || p.date || "",
+                    ngay: parseToDDMMYYYY(p.ngay || p.date || "") || "",
                     so_tien: Number(p.tien) || Number(p.so_tien) || 0,
                     phuong_thuc: p.hinh_thuc || p.phuong_thuc || 'Tiền mặt'
                 }));
             } else if (Number(obj.da_thu) > 0) {
                 parsedHistory = [{
-                    ngay: obj.ngay_tao || "",
+                    ngay: ngayTaoChuan,
                     so_tien: Number(obj.da_thu),
                     phuong_thuc: 'Tiền mặt'
                 }];
@@ -155,15 +211,20 @@ function parseGoogleSheetObject(json, type) {
             return {
                 id: String(obj.id || '').replace(/[^A-Za-z0-9_-]/g, ''),
                 type: type,
-                ngay_tao: obj.ngay_tao || "",
+                ngay_tao: ngayTaoChuan,
                 name: obj.ho_ten,
                 gender: obj.gioi_tinh || null,
                 group: obj.nhom_sinh_hoat,
                 colors: obj.mau_sac ? obj.mau_sac.split(',').map(c => c.trim()).filter(c => c) : [],
                 price: Number(obj.tong_tien) || 0,
                 status: obj.trang_thai_tong || 'MỚI',
-                // Xử lý chuỗi ngày (VD: 14/11/2026 -> timestamp)
-                ts: obj.ngay_tao ? new Date(obj.ngay_tao.split('/').reverse().join('-')).getTime() : Date.now(),
+                // ts tính từ ngày đã chuẩn hóa (an toàn với mọi định dạng đầu vào)
+                ts: (() => {
+                    if (!ngayTaoChuan) return Date.now();
+                    const [dd, mm, yyyy] = ngayTaoChuan.split('/');
+                    const t = new Date(Number(yyyy), Number(mm) - 1, Number(dd)).getTime();
+                    return isNaN(t) ? Date.now() : t;
+                })(),
                 chi_tiet_mau: obj.tien_do_san_pham || {},
                 quantity: Number(obj.so_luong) || 1,
                 delivered_quantity: obj.tien_do_giao_tui ? (Number(obj.tien_do_giao_tui.da_giao) || 0) : 0,
@@ -176,22 +237,64 @@ function parseGoogleSheetObject(json, type) {
     }
 }
 
-// 3. Luồng chạy chính
+// 3. toISODateValue đã chuyển sang utils.js (dùng chung cho thống kê năm/tháng)
+
+// 4. yyyy-mm-dd -> d/m/yyyy đúng định dạng cột tu_ngay/den_ngay trên Sheet
+function isoToDMY(iso) {
+    if (!iso) return '';
+    const [y, m, d] = String(iso).split('-');
+    if (!y || !m || !d) return String(iso);
+    return `${Number(d)}/${Number(m)}/${y}`;
+}
+
+// 5. Chuyển đổi sheet GIA-AO-DAI sang model giá của app
+function parseGiaAoDaiSheet(json) {
+    try {
+        const headers = json.table.cols.map(col => col ? col.label : '');
+        return json.table.rows.map(row => {
+            const obj = {};
+            row.c.forEach((cell, i) => {
+                const header = headers[i];
+                if (!header) return;
+                if (!cell) { obj[header] = ''; return; }
+                // Ưu tiên giá trị hiển thị f ("1/1/2026") vì v của ô ngày là chuỗi "Date(2026,0,1)"
+                obj[header] = (cell.f !== undefined && cell.f !== null && cell.f !== '') ? cell.f : cell.v;
+            });
+            return {
+                // id chỉ giữ ký tự an toàn (A-Za-z0-9_-) vì id được nhúng vào attribute onclick
+                id: String(obj.id || '').replace(/[^A-Za-z0-9_-]/g, ''),
+                name: obj.ten_bang_gia || '',
+                gender: obj.gioi_tinh || '',
+                year: Number(obj.nam) || 0,
+                startDate: toISODateValue(obj.tu_ngay),
+                endDate: toISODateValue(obj.den_ngay),
+                price: Number(obj.gia_tien) || 0,
+                isActive: obj.hien_thi === 1 || obj.hien_thi === true || String(obj.hien_thi) === '1'
+            };
+        }).filter(p => p.id && p.name);
+    } catch (error) {
+        console.error("Lỗi khi parse bảng giá:", error);
+        return [];
+    }
+}
+
+// 6. Luồng chạy chính
 async function fetchGoogleSheetData() {
     try {
         showToast('Đang tải dữ liệu từ hệ thống...', 'info');
-        
-        // Fetch song song 2 sheet
-        const [aoDaiData, tuiData] = await Promise.all([
+
+        // Fetch song song 3 sheet: đơn áo dài, đơn túi, bảng giá
+        const [aoDaiData, tuiData, giaData] = await Promise.all([
             fetchSheetDataJSONP(SHEET_AODAI),
-            fetchSheetDataJSONP(SHEET_TUI)
+            fetchSheetDataJSONP(SHEET_TUI),
+            fetchSheetDataJSONP(SHEET_GIA)
         ]);
-        
+
         const parsedAoDai = parseGoogleSheetObject(aoDaiData, 'aodai');
         const parsedTui = parseGoogleSheetObject(tuiData, 'tui');
-        
+
         const allFetchedOrders = [...parsedAoDai, ...parsedTui];
-        
+
         if (allFetchedOrders.length > 0) {
             orders = allFetchedOrders;
             saveData(); // Sync to local storage as fallback
@@ -199,6 +302,13 @@ async function fetchGoogleSheetData() {
         } else {
             loadLocalData();
             showToast('Không có dữ liệu trên Sheet, dùng dữ liệu cũ.', 'warning');
+        }
+
+        // Bảng giá: dùng dữ liệu sheet nếu có, giữ dữ liệu local nếu sheet rỗng/lỗi
+        const parsedPrices = parseGiaAoDaiSheet(giaData);
+        if (parsedPrices.length > 0) {
+            prices = parsedPrices;
+            savePrices();
         }
     } catch (error) {
         console.error("Lỗi khi tải dữ liệu:", error);
