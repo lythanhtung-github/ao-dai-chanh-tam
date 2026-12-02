@@ -206,6 +206,33 @@ function parseGoogleSheetObject(json, type) {
                 }];
             }
 
+            // Đơn thiếu ngày tạo trên Sheet: suy ngày đăng ký từ chính dữ liệu của đơn —
+            // lấy ngày SỚM NHẤT trong lịch sử thu tiền / tiến độ màu (đăng ký luôn xảy ra
+            // trước khi thu tiền/giao hàng). Nếu không có ngày nào thì mới fallback sang ts (Date.now()),
+            // card sẽ luôn hiện ngày hôm nay và trôi lên đầu danh sách mỗi lần tải.
+            if (!ngayTaoChuan) {
+                const candidateDates = [];
+                parsedHistory.forEach(p => {
+                    if (isValidDateString(p.ngay)) candidateDates.push(p.ngay);
+                });
+                const progressMap = (obj.tien_do_san_pham && typeof obj.tien_do_san_pham === 'object') ? obj.tien_do_san_pham : {};
+                Object.values(progressMap).forEach(det => {
+                    if (!det || typeof det !== 'object') return;
+                    ['ngay_nhan_tho', 'ngay_giao', 'ngay_gui_tien'].forEach(key => {
+                        const d = parseToDDMMYYYY(det[key] || '');
+                        if (isValidDateString(d)) candidateDates.push(d);
+                    });
+                });
+                if (candidateDates.length > 0) {
+                    const dateValue = (s) => {
+                        const [dd, mm, yyyy] = s.split('/');
+                        return Number(`${yyyy}${mm.padStart(2, '0')}${dd.padStart(2, '0')}`);
+                    };
+                    candidateDates.sort((a, b) => dateValue(a) - dateValue(b));
+                    ngayTaoChuan = candidateDates[0];
+                }
+            }
+
             // Mapping sang Object chuẩn của app
             // id chỉ giữ ký tự an toàn (A-Za-z0-9_-) vì id được nhúng vào attribute onclick
             return {
