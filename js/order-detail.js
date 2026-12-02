@@ -241,8 +241,10 @@ function renderOrderDetail() {
 function syncCurrentOrderDetail() {
     const order = orders.find(o => o.id === currentDetailOrderId);
     if (order) {
-        showToast('Đang lưu thay đổi lên Cloud...', 'info');
+        // Gửi đồng bộ chạy nền (no-cors) rồi đóng modal ngay; lỗi mạng thì đơn vẫn ở hàng chờ để thử lại
+        showToast('Đã lưu — đang đồng bộ lên Cloud...', 'info');
         syncToGoogleSheets('UPDATE', order);
+        closeOrderDetail();
     }
 }
 
