@@ -1617,3 +1617,43 @@ body {
 .dropdown-item.logout:hover {
   background-color: #FFF1F2;
 }
+
+/* ============ FILTER ROW (khu lọc & tìm kiếm danh sách đơn) ============ */
+/* Mỗi cụm label + ô lọc là 1 khối nguyên vẹn (filter-field): label luôn dính
+   vào ô của nó, không bao giờ bị xuống dòng rời nhau.
+   Mobile (<768px): gộp 1 hàng ngang, cuộn ngang xem tiếp. */
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+.filter-field > label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #64748B;
+  white-space: nowrap;
+}
+
+/* Ẩn cả cụm (vd chips màu ở danh sách Túi) — !important để thắng display của .filter-field */
+.filter-field.hidden {
+  display: none !important;
+}
+
+@media (max-width: 767px) {
+  .filter-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px; /* chừa chỗ cho focus ring / thanh cuộn */
+  }
+}

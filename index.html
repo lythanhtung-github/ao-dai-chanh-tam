@@ -513,66 +513,76 @@
                     <div class="space-y-4">
                         <!-- Search Row -->
                         <div class="relative">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #94A3B8;"></i>
-                            <input type="search" id="search-input" placeholder="Tìm tên khách hàng, SĐT..." aria-label="Tìm kiếm đơn hàng" class="input w-full pl-10 pr-10" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; height: 38px; padding: 0 14px; padding-left: 40px;">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #94A3B8; font-size: 13px;"></i>
+                            <input type="search" id="search-input" placeholder="Tìm tên khách hàng, SĐT..." aria-label="Tìm kiếm đơn hàng" class="input w-full pl-10 pr-10" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; height: 36px; font-size: 13px; padding: 0 14px; padding-left: 34px;">
                             <button type="button" id="search-clear" onclick="clearSearchInput()" aria-label="Xóa từ khóa" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors">
                                 <i class="fa-solid fa-xmark text-xs"></i>
                             </button>
                         </div>
                         
-                        <!-- Filters Row - Flex wrap layout -->
-                        <div class="flex flex-wrap items-center gap-x-2 gap-y-2" style="margin-top: 12px;">
-                            <label for="year-filter" class="text-xs font-medium text-text-secondary whitespace-nowrap">Năm:</label>
-                            <select id="year-filter" class="select" aria-label="Lọc theo năm">
-                                <option value="ALL">Tất cả năm</option>
-                                <option value="2026">2026</option>
-                                <option value="2025">2025</option>
-                                <option value="2024">2024</option>
-                            </select>
-                            <label for="status-filter" class="text-xs font-medium text-text-secondary whitespace-nowrap">Trạng thái:</label>
-                            <select id="status-filter" class="select" aria-label="Lọc theo trạng thái">
-                                <option value="ALL">Tất cả trạng thái</option>
-                                <option value="INCOMPLETE">Đang thực hiện</option>
-                                <option value="MỚI">Mới</option>
-                                <option value="ĐANG XỬ LÝ">Đang xử lý</option>
-                                <option value="HOÀN TẤT">Hoàn tất</option>
-                                <option value="HỦY">Hủy</option>
-                            </select>
-                            <label for="payment-filter" class="text-xs font-medium text-text-secondary whitespace-nowrap">Thanh toán:</label>
-                            <select id="payment-filter" class="select" aria-label="Lọc theo thanh toán">
-                                <option value="ALL">Mọi thanh toán</option>
-                                <option value="UNPAID">Chưa thanh toán</option>
-                                <option value="PARTIAL">Thanh toán một phần</option>
-                                <option value="OWED">Chưa thu đủ</option>
-                                <option value="PAID">Đã thanh toán đủ</option>
-                            </select>
-                            
-                            <!-- Color Chips - Pill style buttons -->
-                            <div class="flex items-center gap-1.5 flex-wrap" id="color-chips">
-                                <span class="text-xs font-semibold text-text-secondary whitespace-nowrap flex-shrink-0">Màu:</span>
-                                <button type="button" id="chip-CAM" onclick="toggleColorChip('CAM')" class="badge bg-white border border-slate-200 text-text-secondary hover:border-teal-300 hover:text-teal-500 transition-colors whitespace-nowrap flex-shrink-0 flex items-center gap-1.5" style="height: 34px; border-radius: 999px; border: 1px solid #E2E8F0; padding: 0 12px;">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-orange-500 flex-shrink-0"></span> Cam
-                                </button>
-                                <button type="button" id="chip-LAM" onclick="toggleColorChip('LAM')" class="badge bg-white border border-slate-200 text-text-secondary hover:border-teal-300 hover:text-teal-500 transition-colors whitespace-nowrap flex-shrink-0 flex items-center gap-1.5" style="height: 34px; border-radius: 999px; border: 1px solid #E2E8F0; padding: 0 12px;">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-teal-500 flex-shrink-0"></span> Lam
-                                </button>
-                                <button type="button" id="chip-VANG" onclick="toggleColorChip('VÀNG')" class="badge bg-white border border-slate-200 text-text-secondary hover:border-teal-300 hover:text-teal-500 transition-colors whitespace-nowrap flex-shrink-0 flex items-center gap-1.5" style="height: 34px; border-radius: 999px; border: 1px solid #E2E8F0; padding: 0 12px;">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 flex-shrink-0"></span> Vàng
-                                </button>
+                        <!-- Filters Row - mỗi cụm label + ô lọc là 1 khối nguyên vẹn (filter-field), label không bao giờ tách khỏi ô của nó -->
+                        <div class="filter-row" style="margin-top: 12px;">
+                            <div class="filter-field">
+                                <label for="year-filter">Năm</label>
+                                <select id="year-filter" class="select" aria-label="Lọc theo năm" style="height: 30px; font-size: 12px; padding: 0 24px 0 9px; background-position: right 7px center; background-size: 12px;">
+                                    <option value="ALL">Tất cả năm</option>
+                                    <option value="2026">2026</option>
+                                    <option value="2025">2025</option>
+                                    <option value="2024">2024</option>
+                                </select>
                             </div>
-                            
-                            <label for="group-filter" class="text-xs font-medium text-text-secondary whitespace-nowrap">Nhóm:</label>
-                            <select id="group-filter" class="select" aria-label="Lọc theo nhóm" style="min-width: 140px;">
-                                <option value="ALL">Tất cả nhóm</option>
-                                <option value="CHÁNH TÂM NHỎ">Chánh Tâm Nhỏ</option>
-                                <option value="TÂM AN">Tâm An</option>
-                                <option value="THÍCH YÊU THƯƠNG">Thích Yêu Thương</option>
-                                <option value="NẮNG YÊU THƯƠNG">Nắng Yêu Thương</option>
-                                <option value="HÍT THỞ MỈM CƯỜI">Hít Thở Mỉm Cười</option>
-                                <option value="TƯƠNG SINH">Tương Sinh</option>
-                                <option value="KHÁC">Khác</option>
-                            </select>
-                            <button onclick="resetFilters()" class="btn-secondary whitespace-nowrap flex items-center justify-center gap-1.5 ml-auto" style="height: 36px; border-radius: 8px; padding: 0 14px;">
+                            <div class="filter-field">
+                                <label for="status-filter">Trạng thái</label>
+                                <select id="status-filter" class="select" aria-label="Lọc theo trạng thái" style="height: 30px; font-size: 12px; padding: 0 24px 0 9px; background-position: right 7px center; background-size: 12px;">
+                                    <option value="ALL">Tất cả trạng thái</option>
+                                    <option value="INCOMPLETE">Đang thực hiện</option>
+                                    <option value="MỚI">Mới</option>
+                                    <option value="ĐANG XỬ LÝ">Đang xử lý</option>
+                                    <option value="HOÀN TẤT">Hoàn tất</option>
+                                    <option value="HỦY">Hủy</option>
+                                </select>
+                            </div>
+                            <div class="filter-field">
+                                <label for="payment-filter">Thanh toán</label>
+                                <select id="payment-filter" class="select" aria-label="Lọc theo thanh toán" style="height: 30px; font-size: 12px; padding: 0 24px 0 9px; background-position: right 7px center; background-size: 12px;">
+                                    <option value="ALL">Mọi thanh toán</option>
+                                    <option value="UNPAID">Chưa thanh toán</option>
+                                    <option value="PARTIAL">Một phần</option>
+                                    <option value="OWED">Chưa thu đủ</option>
+                                    <option value="PAID">Đã đủ</option>
+                                </select>
+                            </div>
+
+                            <!-- Color Chips - Pill style buttons (cả cụm ẩn ở danh sách Túi) -->
+                            <div class="filter-field" id="color-chips">
+                                <span style="font-size: 11px; font-weight: 500; color: #64748B; white-space: nowrap;">Màu</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" id="chip-CAM" onclick="toggleColorChip('CAM')" class="badge bg-white border border-slate-200 text-text-secondary hover:border-teal-300 hover:text-teal-500 transition-colors whitespace-nowrap flex-shrink-0 flex items-center gap-1.5" style="height: 26px; border-radius: 999px; border: 1px solid #E2E8F0; padding: 0 9px; font-size: 11px;">
+                                        <span class="rounded-full bg-orange-500 flex-shrink-0" style="width: 8px; height: 8px;"></span> Cam
+                                    </button>
+                                    <button type="button" id="chip-LAM" onclick="toggleColorChip('LAM')" class="badge bg-white border border-slate-200 text-text-secondary hover:border-teal-300 hover:text-teal-500 transition-colors whitespace-nowrap flex-shrink-0 flex items-center gap-1.5" style="height: 26px; border-radius: 999px; border: 1px solid #E2E8F0; padding: 0 9px; font-size: 11px;">
+                                        <span class="rounded-full bg-teal-500 flex-shrink-0" style="width: 8px; height: 8px;"></span> Lam
+                                    </button>
+                                    <button type="button" id="chip-VANG" onclick="toggleColorChip('VÀNG')" class="badge bg-white border border-slate-200 text-text-secondary hover:border-teal-300 hover:text-teal-500 transition-colors whitespace-nowrap flex-shrink-0 flex items-center gap-1.5" style="height: 26px; border-radius: 999px; border: 1px solid #E2E8F0; padding: 0 9px; font-size: 11px;">
+                                        <span class="rounded-full bg-amber-500 flex-shrink-0" style="width: 8px; height: 8px;"></span> Vàng
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="filter-field">
+                                <label for="group-filter">Nhóm</label>
+                                <select id="group-filter" class="select" aria-label="Lọc theo nhóm" style="height: 30px; font-size: 12px; padding: 0 24px 0 9px; background-position: right 7px center; background-size: 12px; min-width: 110px;">
+                                    <option value="ALL">Tất cả nhóm</option>
+                                    <option value="CHÁNH TÂM NHỎ">Chánh Tâm Nhỏ</option>
+                                    <option value="TÂM AN">Tâm An</option>
+                                    <option value="THÍCH YÊU THƯƠNG">Thích Yêu Thương</option>
+                                    <option value="NẮNG YÊU THƯƠNG">Nắng Yêu Thương</option>
+                                    <option value="HÍT THỞ MỈM CƯỜI">Hít Thở Mỉm Cười</option>
+                                    <option value="TƯƠNG SINH">Tương Sinh</option>
+                                    <option value="KHÁC">Khác</option>
+                                </select>
+                            </div>
+                            <button onclick="resetFilters()" class="btn-secondary whitespace-nowrap flex items-center justify-center gap-1.5 ml-auto flex-shrink-0" style="height: 30px; border-radius: 8px; padding: 0 10px; font-size: 12px;">
                                 <i class="fa-solid fa-rotate-right text-xs"></i> <span class="hidden sm:inline">Làm mới</span>
                             </button>
                         </div>
