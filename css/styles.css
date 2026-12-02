@@ -1621,7 +1621,7 @@ body {
 /* ============ FILTER ROW (khu lọc & tìm kiếm danh sách đơn) ============ */
 /* Mỗi cụm label + ô lọc là 1 khối nguyên vẹn (filter-field): label luôn dính
    vào ô của nó, không bao giờ bị xuống dòng rời nhau.
-   Mobile (<768px): gộp 1 hàng ngang, cuộn ngang xem tiếp. */
+   Mobile (<768px): xếp dọc — mỗi filter-field 1 hàng riêng, ô lọc giãn full. */
 .filter-row {
   display: flex;
   flex-wrap: wrap;
@@ -1650,10 +1650,32 @@ body {
 }
 
 @media (max-width: 767px) {
+  /* Mobile: mỗi filter-field chiếm 1 hàng riêng — label cố định bên trái,
+     ô lọc giãn full phần còn lại (không còn dải cuộn ngang) */
   .filter-row {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 4px; /* chừa chỗ cho focus ring / thanh cuộn */
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .filter-field {
+    width: 100%;
+  }
+
+  /* Label độ rộng cố định để các ô lọc thẳng hàng dọc */
+  .filter-field > label {
+    width: 76px;
+    flex-shrink: 0;
+  }
+
+  .filter-field > select {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Nút Làm mới: full hàng cuối, bỏ ml-auto để stretch hoạt động */
+  .filter-row > button[onclick="resetFilters()"] {
+    margin-left: 0;
+    width: 100%;
   }
 }
