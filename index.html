@@ -65,7 +65,7 @@
                 <div class="w-9 h-9 rounded-lg bg-teal-500 flex items-center justify-center">
                     <i class="fa-solid fa-shirt text-white text-lg" style="font-size: 18px;"></i>
                 </div>
-                <div class="flex-1 min-w-0">
+                <div class="flex-1 min-w-0" id="sidebar-brand-text">
                     <h1 class="text-white font-bold text-lg leading-tight" style="font-size: 16px;">Chánh Tâm</h1>
                     <p class="text-[var(--text-sidebar-muted)] text-xs uppercase tracking-wider mt-1" style="font-size: 11px; letter-spacing: 0.8px; color: #94A3B8;">QUẢN LÝ XƯỞNG MAY</p>
                 </div>
@@ -79,20 +79,20 @@
         <!-- Navigation Menu -->
         <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-0.5" aria-label="Điều hướng chính" style="font-family: 'Be Vietnam Pro', sans-serif; line-height: 1.4;">
             <!-- Dashboard -->
-            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="sidebar-item w-full flex items-center justify-start gap-3 px-4 py-2.5 rounded-lg transition-colors duration-200 text-[var(--text-sidebar)] hover:bg-white/5 hover:text-white" style="font-size: 13.5px; line-height: 1.4; font-family: 'Be Vietnam Pro', sans-serif; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; padding: 10px 16px; text-align: left;" aria-current="page">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" title="Tổng quan" class="sidebar-item w-full flex items-center justify-start gap-3 px-4 py-2.5 rounded-lg transition-colors duration-200 text-[var(--text-sidebar)] hover:bg-white/5 hover:text-white" style="font-size: 13.5px; line-height: 1.4; font-family: 'Be Vietnam Pro', sans-serif; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; padding: 10px 16px; text-align: left;" aria-current="page">
                 <div class="sidebar-icon w-5 h-5 flex items-center justify-center text-teal-400" style="width: 18px; height: 18px;">
                     <i class="fa-solid fa-chart-pie" style="font-size: 18px;"></i>
                 </div>
-                <span class="text-white font-medium" style="font-size: 13.5px; font-weight: 500;">Tổng quan</span>
+                <span class="sidebar-label text-white font-medium" style="font-size: 13.5px; font-weight: 500;">Tổng quan</span>
             </button>
 
             <!-- Áo Dài Menu (Accordion) -->
             <div class="pt-2">
-                <button onclick="toggleSidebarMenu('menu-aodai', 'icon-aodai')" id="btn-aodai" aria-expanded="false" class="sidebar-item w-full flex items-center justify-start gap-3 px-4 py-2.5 rounded-lg transition-colors duration-200 text-[var(--text-sidebar)] hover:bg-white/5 hover:text-white" style="font-size: 13.5px; line-height: 1.4; font-family: 'Be Vietnam Pro', sans-serif; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; padding: 10px 16px; text-align: left;">
+                <button onclick="toggleSidebarMenu('menu-aodai', 'icon-aodai')" id="btn-aodai" title="Áo dài" aria-expanded="false" class="sidebar-item w-full flex items-center justify-start gap-3 px-4 py-2.5 rounded-lg transition-colors duration-200 text-[var(--text-sidebar)] hover:bg-white/5 hover:text-white" style="font-size: 13.5px; line-height: 1.4; font-family: 'Be Vietnam Pro', sans-serif; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; padding: 10px 16px; text-align: left;">
                     <div class="sidebar-icon w-5 h-5 flex items-center justify-center text-teal-400" style="width: 18px; height: 18px;">
                         <i class="fa-solid fa-shirt" style="font-size: 18px;"></i>
                     </div>
-                    <span class="flex-1 font-medium truncate text-white" style="font-size: 13.5px; font-weight: 500;">Áo dài</span>
+                    <span class="sidebar-label flex-1 font-medium truncate text-white" style="font-size: 13.5px; font-weight: 500;">Áo dài</span>
                     <i id="icon-aodai" class="fa-solid fa-chevron-right text-sidebar-muted transition-transform duration-200 ease-out flex-shrink-0" style="font-size: 14px; transition: transform 0.2s ease;"></i>
                 </button>
                 <div id="menu-aodai" class="overflow-hidden transition-all duration-300 ease-out" role="region" aria-label="Menu con Áo dài" style="max-height: 0;">
@@ -101,19 +101,19 @@
                             <div class="submenu-icon w-4 h-4 flex items-center justify-center text-slate-400" style="width: 18px; height: 18px;">
                                 <i class="fa-solid fa-list" style="font-size: 18px;"></i>
                             </div>
-                            <span class="font-medium text-white" style="font-size: 13.5px; font-weight: 500;">Danh sách đơn</span>
+                            <span class="sidebar-label font-medium text-white" style="font-size: 13.5px; font-weight: 500;">Danh sách đơn</span>
                         </button>
                         <button onclick="switchTab('form-aodai')" id="nav-form-aodai" class="submenu-item w-full flex items-center justify-start gap-3 px-3 py-2 rounded-lg transition-colors duration-200 text-sm font-medium" style="font-size: 13.5px; color: var(--text-submenu); line-height: 1.4; font-family: 'Be Vietnam Pro', sans-serif;">
                             <div class="submenu-icon w-4 h-4 flex items-center justify-center text-slate-400" style="width: 18px; height: 18px;">
                                 <i class="fa-solid fa-plus" style="font-size: 18px;"></i>
                             </div>
-                            <span class="font-medium text-white" style="font-size: 13.5px; font-weight: 500;">Thêm mới</span>
+                            <span class="sidebar-label font-medium text-white" style="font-size: 13.5px; font-weight: 500;">Thêm mới</span>
                         </button>
                         <button onclick="switchTab('prices')" id="nav-prices" class="submenu-item w-full flex items-center justify-start gap-3 px-3 py-2 rounded-lg transition-colors duration-200 text-sm font-medium" style="font-size: 13.5px; color: var(--text-submenu); line-height: 1.4; font-family: 'Be Vietnam Pro', sans-serif;">
                             <div class="submenu-icon w-4 h-4 flex items-center justify-center text-slate-400" style="width: 18px; height: 18px;">
                                 <i class="fa-solid fa-tag" style="font-size: 18px;"></i>
                             </div>
-                            <span class="font-medium text-white" style="font-size: 13.5px; font-weight: 500;">Bảng giá</span>
+                            <span class="sidebar-label font-medium text-white" style="font-size: 13.5px; font-weight: 500;">Bảng giá</span>
                         </button>
                     </div>
                 </div>
@@ -121,11 +121,11 @@
 
             <!-- Túi Menu (Accordion) -->
             <div class="pt-2">
-                <button onclick="toggleSidebarMenu('menu-tui', 'icon-tui')" id="btn-tui" aria-expanded="false" class="sidebar-item w-full flex items-center justify-start gap-3 px-4 py-2.5 rounded-lg transition-colors duration-200 text-[var(--text-sidebar)] hover:bg-white/5 hover:text-white" style="font-size: 13.5px; line-height: 1.4; font-family: 'Be Vietnam Pro', sans-serif; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; padding: 10px 16px; text-align: left;">
+                <button onclick="toggleSidebarMenu('menu-tui', 'icon-tui')" id="btn-tui" title="Túi" aria-expanded="false" class="sidebar-item w-full flex items-center justify-start gap-3 px-4 py-2.5 rounded-lg transition-colors duration-200 text-[var(--text-sidebar)] hover:bg-white/5 hover:text-white" style="font-size: 13.5px; line-height: 1.4; font-family: 'Be Vietnam Pro', sans-serif; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; padding: 10px 16px; text-align: left;">
                     <div class="sidebar-icon w-5 h-5 flex items-center justify-center text-amber-400" style="width: 18px; height: 18px;">
                         <i class="fa-solid fa-bag-shopping" style="font-size: 18px;"></i>
                     </div>
-                    <span class="flex-1 font-medium truncate text-white" style="font-size: 13.5px; font-weight: 500;">Túi</span>
+                    <span class="sidebar-label flex-1 font-medium truncate text-white" style="font-size: 13.5px; font-weight: 500;">Túi</span>
                     <i id="icon-tui" class="fa-solid fa-chevron-right text-sidebar-muted transition-transform duration-200 ease-out flex-shrink-0" style="font-size: 14px; transition: transform 0.2s ease;"></i>
                 </button>
                 <div id="menu-tui" class="overflow-hidden transition-all duration-300 ease-out" role="region" aria-label="Menu con Túi" style="max-height: 0;">
@@ -134,13 +134,13 @@
                             <div class="submenu-icon w-4 h-4 flex items-center justify-center text-slate-400" style="width: 18px; height: 18px;">
                                 <i class="fa-solid fa-list" style="font-size: 18px;"></i>
                             </div>
-                            <span class="font-medium text-white" style="font-size: 13.5px; font-weight: 500;">Danh sách đơn</span>
+                            <span class="sidebar-label font-medium text-white" style="font-size: 13.5px; font-weight: 500;">Danh sách đơn</span>
                         </button>
                         <button onclick="switchTab('form-tui')" id="nav-form-tui" class="submenu-item w-full flex items-center justify-start gap-3 px-3 py-2 rounded-lg transition-colors duration-200 text-sm font-medium" style="font-size: 13.5px; color: var(--text-submenu); line-height: 1.4; font-family: 'Be Vietnam Pro', sans-serif;">
                             <div class="submenu-icon w-4 h-4 flex items-center justify-center text-slate-400" style="width: 18px; height: 18px;">
                                 <i class="fa-solid fa-plus" style="font-size: 18px;"></i>
                             </div>
-                            <span class="font-medium text-white" style="font-size: 13.5px; font-weight: 500;">Thêm mới</span>
+                            <span class="sidebar-label font-medium text-white" style="font-size: 13.5px; font-weight: 500;">Thêm mới</span>
                         </button>
                     </div>
                 </div>
@@ -149,11 +149,11 @@
 
         <!-- ZONE 3: FOOTER - Google Sheets Sync (Fixed bottom) -->
         <div class="flex-shrink-0 p-3 border-t border-white/10">
-            <button onclick="retryPendingSync()" class="sync-card w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 cursor-pointer" style="background-color: var(--bg-sync-card); border: 1px solid var(--border-sync-card); border-radius: 10px; padding: 10px 12px;" onmouseover="this.style.borderColor='var(--border-sync-hover)'; this.style.backgroundColor='var(--bg-sync-hover)';" onmouseout="this.style.borderColor='var(--border-sync-card)'; this.style.backgroundColor='var(--bg-sync-card)';">
+            <button onclick="retryPendingSync()" title="Đồng bộ dữ liệu Google Sheets" class="sync-card w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 cursor-pointer" style="background-color: var(--bg-sync-card); border: 1px solid var(--border-sync-card); border-radius: 10px; padding: 10px 12px;" onmouseover="this.style.borderColor='var(--border-sync-hover)'; this.style.backgroundColor='var(--bg-sync-hover)';" onmouseout="this.style.borderColor='var(--border-sync-card)'; this.style.backgroundColor='var(--bg-sync-card)';">
                 <div class="sync-card-icon">
                     <i class="fa-solid fa-cloud-arrow-up text-white text-sm" style="font-size: 14px;"></i>
                 </div>
-                <div class="flex-1 min-w-0 text-left">
+                <div class="flex-1 min-w-0 text-left" id="sidebar-sync-text">
                     <p class="sync-card-title">Đồng bộ dữ liệu</p>
                     <div class="sync-card-subtitle flex items-center gap-2">
                         <span class="sync-status-dot"></span>
@@ -175,6 +175,10 @@
                 <div class="flex items-center gap-3">
                     <button type="button" onclick="toggleSidebar()" aria-label="Mở menu" aria-controls="sidebar" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition-colors">
                         <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                    <!-- Nút thu gọn / mở rộng menu (desktop) -->
+                    <button type="button" onclick="toggleSidebarCollapse()" id="btn-sidebar-collapse" aria-label="Thu gọn menu" class="hidden lg:inline-flex p-2 rounded-lg text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition-colors">
+                        <i id="icon-sidebar-collapse" class="fa-solid fa-outdent text-lg"></i>
                     </button>
                     <h2 id="page-title" class="text-text-primary font-semibold text-lg whitespace-nowrap truncate max-w-[300px] lg:max-w-[400px]" style="font-size: 18px; font-weight: 600; color: #1E293B;">Tổng quan</h2>
                 </div>

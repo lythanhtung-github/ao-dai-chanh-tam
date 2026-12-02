@@ -14,6 +14,13 @@ async function init() {
     loadPendingSync();
     updateSyncBadge();
 
+    // Phục hồi trạng thái thu gọn menu đã lưu từ lần trước
+    try {
+        restoreSidebarCollapseState();
+    } catch (e) {
+        console.warn('Không phục hồi được trạng thái thu gọn menu:', e);
+    }
+
     try {
         await fetchGoogleSheetData();
     } finally {
@@ -55,8 +62,9 @@ async function init() {
     // kể cả nếu các thao tác phụ (mở menu...) gặp lỗi
     switchTab('dashboard');
 
-    // Open default menus in desktop
-    if (window.innerWidth >= 768) {
+    // Open default menus in desktop (bỏ qua nếu menu đang thu gọn,
+    // tránh toggleSidebarMenu tự mở rộng xóa trạng thái đã lưu)
+    if (window.innerWidth >= 768 && !isSidebarCollapsed()) {
         try {
             toggleSidebarMenu('menu-aodai', 'icon-aodai');
         } catch (e) {

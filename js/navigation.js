@@ -1,4 +1,41 @@
 // --- NAVIGATION & SIDEBAR LOGIC ---
+
+// --- THU GỌN / MỞ RỘNG MENU (desktop) ---
+// Lưu nhớ trạng thái: 1 = đang thu gọn (rail icon), 0 = đang mở đầy đủ
+const SIDEBAR_COLLAPSE_KEY = 'chanhtam_sidebar_collapsed_v1';
+
+function isSidebarCollapsed() {
+    const sidebar = document.getElementById('sidebar');
+    return !!(sidebar && sidebar.classList.contains('sidebar-collapsed'));
+}
+
+function applySidebarCollapsed(collapsed) {
+    const sidebar = document.getElementById('sidebar');
+    if (!sidebar) return;
+    sidebar.classList.toggle('sidebar-collapsed', collapsed);
+
+    // Đổi icon nút: outdent = đang mở (bấm để thu), indent = đang thu (bấm để mở)
+    const btnIcon = document.getElementById('icon-sidebar-collapse');
+    if (btnIcon) {
+        btnIcon.classList.toggle('fa-outdent', !collapsed);
+        btnIcon.classList.toggle('fa-indent', collapsed);
+    }
+    const btn = document.getElementById('btn-sidebar-collapse');
+    if (btn) btn.setAttribute('aria-label', collapsed ? 'Mở rộng menu' : 'Thu gọn menu');
+
+    try { localStorage.setItem(SIDEBAR_COLLAPSE_KEY, collapsed ? '1' : '0'); } catch (e) { /* bỏ qua */ }
+}
+
+function toggleSidebarCollapse() {
+    applySidebarCollapsed(!isSidebarCollapsed());
+}
+
+function restoreSidebarCollapseState() {
+    let saved = '0';
+    try { saved = localStorage.getItem(SIDEBAR_COLLAPSE_KEY) || '0'; } catch (e) { /* bỏ qua */ }
+    applySidebarCollapsed(saved === '1');
+}
+
 function toggleSidebar() {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebar-overlay');
@@ -20,9 +57,16 @@ function toggleSidebarMenu(menuId, iconId) {
     const menu = document.getElementById(menuId);
     const icon = document.getElementById(iconId);
     const btn = icon ? icon.closest('button') : null;
-    
+
     if (!menu || !icon) return;
-    
+
+    // Đang thu gọn: bấm nhóm menu sẽ mở rộng sidebar trước (submenu đang ẩn bằng CSS),
+    // nếu nhóm đó đã mở sẵn thì chỉ cần mở rộng là xong
+    if (isSidebarCollapsed()) {
+        applySidebarCollapsed(false);
+        if (menu.classList.contains('menu-open')) return;
+    }
+
     const isOpen = menu.classList.contains('menu-open');
     
     // Get the inner content to calculate height

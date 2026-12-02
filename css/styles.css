@@ -694,6 +694,40 @@ body {
   color: #B8C7CE;
   font-family: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
   line-height: 1.4;
+  /* width cho thu gọn/mở rộng, transform cho off-canvas mobile */
+  transition: width 0.3s ease, transform 0.3s ease;
+}
+
+/* ============ SIDEBAR COLLAPSE (chỉ desktop >=1024px) ============ */
+/* Thu gọn thành rail 68px: chỉ còn icon, chữ/chevron/submenu ẩn hết.
+   #sidebar.sidebar-collapsed (id+class) thắng .sidebar { width: 250px !important } */
+@media (min-width: 1024px) {
+  #sidebar.sidebar-collapsed { width: 68px !important; }
+
+  /* Nút menu: căn giữa icon, bỏ padding ngang inline */
+  #sidebar.sidebar-collapsed .sidebar-item {
+    padding: 10px 0 !important;
+    justify-content: center !important;
+    gap: 0 !important;
+  }
+
+  /* Ẩn nhãn chữ, mũi tên xoay, và toàn bộ submenu */
+  #sidebar.sidebar-collapsed .sidebar-label { display: none !important; }
+  #sidebar.sidebar-collapsed #icon-aodai,
+  #sidebar.sidebar-collapsed #icon-tui { display: none !important; }
+  #sidebar.sidebar-collapsed #menu-aodai,
+  #sidebar.sidebar-collapsed #menu-tui { display: none !important; }
+
+  /* Header: chỉ còn logo (p-4 + logo 36px + p-4 = 68px khớp rail) */
+  #sidebar.sidebar-collapsed #sidebar-brand-text { display: none !important; }
+
+  /* Thẻ đồng bộ cuối sidebar: chỉ còn icon */
+  #sidebar.sidebar-collapsed #sidebar-sync-text { display: none !important; }
+  #sidebar.sidebar-collapsed .sync-card {
+    justify-content: center !important;
+    padding: 10px 0 !important;
+    gap: 0 !important;
+  }
 }
 
 /* Sidebar header / logo */
