@@ -175,20 +175,24 @@ function renderOrders() {
             <article class="card p-4 hover:shadow-card-hover transition-shadow cursor-pointer flex flex-col gap-3" onclick="openOrderDetail('${order.id}')" role="button" tabindex="0" aria-label="Xem chi tiết đơn ${escName}">
                 <div class="flex items-start justify-between gap-3">
                     <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2 mb-1">
-                            <h4 class="font-semibold text-text-primary text-base truncate">${escName}</h4>
-                            ${order.gender === 'Nữ' ? '<span class="w-2 h-2 rounded-full bg-rose-400" title="Nữ"></span>' : (order.gender === 'Nam' ? '<span class="w-2 h-2 rounded-full bg-teal-400" title="Nam"></span>' : '')}
-                        </div>
-                        <div class="text-sm text-text-secondary truncate flex items-center gap-1.5">
-                            <i class="fa-solid fa-users text-[10px] text-slate-400"></i>
-                            <span>${escGroup}</span>
-                        </div>
-                        <div class="text-xs text-slate-400 mt-1 flex items-center gap-1 tabular-nums">
-                            <i class="fa-regular fa-calendar"></i>${escDate}
+                        <div class="flex items-start gap-2">
+                            <h4 class="font-semibold text-text-primary text-base" style="overflow-wrap: break-word; line-height: 1.3;">${escName}</h4>
+                            ${order.gender === 'Nữ' ? '<span class="w-2 h-2 rounded-full bg-rose-400 flex-shrink-0" style="margin-top: 7px;" title="Nữ"></span>' : (order.gender === 'Nam' ? '<span class="w-2 h-2 rounded-full bg-teal-400 flex-shrink-0" style="margin-top: 7px;" title="Nam"></span>' : '')}
                         </div>
                     </div>
                     <span class="flex-shrink-0 badge ${style.bg.replace('bg-', 'bg-').replace('text-', 'text-')} ${style.text} text-xs font-medium px-2.5 py-1">
                         ${escStatus}
+                    </span>
+                </div>
+
+                <!-- Nhóm + ngày trên cùng 1 hàng (nhóm chữ nhỏ, tràn thì lược bớt) -->
+                <div class="flex items-center justify-between gap-2 text-xs text-slate-500" style="margin-top: -6px;">
+                    <span class="flex items-center gap-1.5 min-w-0">
+                        <i class="fa-solid fa-users text-[10px] text-slate-400 flex-shrink-0"></i>
+                        <span class="truncate">${escGroup}</span>
+                    </span>
+                    <span class="flex items-center gap-1 flex-shrink-0 text-slate-400 tabular-nums">
+                        <i class="fa-regular fa-calendar"></i>${escDate}
                     </span>
                 </div>
 
