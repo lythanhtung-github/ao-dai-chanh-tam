@@ -91,15 +91,8 @@ async function startApp() {
         // kể cả nếu các thao tác phụ (mở menu...) gặp lỗi
         switchTab('dashboard');
 
-        // Open default menus in desktop (bỏ qua nếu menu đang thu gọn,
-        // tránh toggleSidebarMenu tự mở rộng xóa trạng thái đã lưu)
-        if (window.innerWidth >= 768 && !isSidebarCollapsed()) {
-            try {
-                toggleSidebarMenu('menu-aodai', 'icon-aodai');
-            } catch (e) {
-                console.warn('Không mở được menu mặc định:', e);
-            }
-        }
+        // Các nhóm menu (Áo dài / Túi) giữ trạng thái THU GỌN mặc định
+        // khi mới vào app — người dùng tự bấm để mở
 
         startAppDone = true;
     } finally {
