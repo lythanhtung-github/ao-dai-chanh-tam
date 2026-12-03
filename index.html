@@ -54,6 +54,24 @@
 </head>
 <body class="bg-main-bg min-h-screen flex">
 
+    <!-- HỘP THOẠI XÁC NHẬN ĐĂNG XUẤT (thay confirm() trình duyệt).
+         Ẩn/hiện bằng inline display + opacity như login screen -->
+    <div id="logout-confirm-modal" class="fixed inset-0" style="z-index: 90; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); opacity: 1; transition: opacity 0.2s ease;" role="dialog" aria-modal="true" aria-label="Xác nhận đăng xuất" onclick="closeLogoutConfirm()">
+        <div id="logout-confirm-card" onclick="event.stopPropagation()" style="width: 100%; max-width: 380px; background: #FFFFFF; border-radius: 14px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25); padding: 26px 24px 22px; text-align: center; transform: scale(1); transition: transform 0.2s ease;">
+            <div style="width: 58px; height: 58px; border-radius: 50%; background: #FFE9EC; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;">
+                <i class="fa-solid fa-right-from-bracket" style="font-size: 24px; color: #F43F5E;"></i>
+            </div>
+            <h3 style="font-size: 18px; font-weight: 700; color: #1E293B; margin: 0 0 6px;">Đăng xuất?</h3>
+            <p style="font-size: 13.5px; color: #64748B; margin: 0 0 20px; line-height: 1.5;">Bạn sẽ cần đăng nhập lại để tiếp tục<br>quản lý xưởng may Chánh Tâm.</p>
+            <div style="display: flex; gap: 10px;">
+                <button type="button" onclick="closeLogoutConfirm()" style="flex: 1; padding: 11px 14px; font-size: 14px; font-weight: 600; color: #475569; background: #F1F5F9; border: none; border-radius: 10px; cursor: pointer; transition: background 0.15s;" onmouseover="this.style.background='#E2E8F0'" onmouseout="this.style.background='#F1F5F9'">Hủy</button>
+                <button type="button" id="logout-confirm-btn" onclick="confirmLogout()" style="flex: 1; padding: 11px 14px; font-size: 14px; font-weight: 600; color: #FFFFFF; background: #F43F5E; border: none; border-radius: 10px; cursor: pointer; transition: background 0.15s;" onmouseover="this.style.background='#E11D48'" onmouseout="this.style.background='#F43F5E'">
+                    <i class="fa-solid fa-right-from-bracket" style="margin-right: 6px;"></i>Đăng xuất
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- LOGIN SCREEN (che toàn bộ app, đăng nhập đúng mới thấy hệ thống).
          Lưu ý: ẩn/hiện bằng inline style display (class hidden không thắng inline display:flex) -->
     <div id="login-screen" class="fixed inset-0" style="z-index: 80; background: linear-gradient(160deg, #1D2B36 0%, #16222B 55%, #131D25 100%); display: none; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;" role="dialog" aria-label="Đăng nhập hệ thống">

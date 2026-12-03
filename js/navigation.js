@@ -272,12 +272,38 @@ function markAllRead() {
     }
 }
 
-// Logout: xóa phiên đăng nhập và quay lại màn hình đăng nhập (tải lại trang cho sạch state)
+// Logout: hiện hộp thoại xác nhận (thay confirm() xấu của trình duyệt)
 function logout() {
-    if (confirm('Bạn có chắc muốn đăng xuất?')) {
-        clearSession();
-        currentUser = null;
-        showToast('Đăng xuất thành công');
-        setTimeout(() => window.location.reload(), 600);
+    // Đóng dropdown người dùng để không lòi sau hộp thoại
+    document.querySelectorAll('[id$="-dropdown"]').forEach(d => {
+        d.classList.remove('show');
+        d.classList.add('hidden');
+    });
+
+    const modal = document.getElementById('logout-confirm-modal');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    modal.style.opacity = '1';
+    const card = document.getElementById('logout-confirm-card');
+    if (card) {
+        card.style.transform = 'scale(0.92)';
+        setTimeout(() => { card.style.transform = 'scale(1)'; }, 10);
     }
+}
+
+// Đóng hộp thoại xác nhận đăng xuất
+function closeLogoutConfirm() {
+    const modal = document.getElementById('logout-confirm-modal');
+    if (!modal) return;
+    modal.style.opacity = '0';
+    setTimeout(() => { modal.style.display = 'none'; modal.style.opacity = '1'; }, 200);
+}
+
+// Xác nhận đăng xuất: xóa phiên và tải lại trang về màn hình đăng nhập
+function confirmLogout() {
+    closeLogoutConfirm();
+    clearSession();
+    currentUser = null;
+    showToast('Đăng xuất thành công');
+    setTimeout(() => window.location.reload(), 600);
 }

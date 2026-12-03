@@ -110,11 +110,14 @@ async function startApp() {
 // Esc đóng nhanh modal / sidebar (desktop & bàn phím)
 window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    const logoutConfirm = document.getElementById('logout-confirm-modal');
     const priceModal = document.getElementById('price-modal');
     const detailModal = document.getElementById('order-detail-modal');
     const sidebar = document.getElementById('sidebar');
 
-    if (priceModal && !priceModal.classList.contains('hidden')) {
+    if (logoutConfirm && logoutConfirm.style.display !== 'none' && logoutConfirm.style.display !== '') {
+        closeLogoutConfirm();
+    } else if (priceModal && !priceModal.classList.contains('hidden')) {
         closePriceModal();
     } else if (detailModal && !detailModal.classList.contains('hidden')) {
         closeOrderDetail();
