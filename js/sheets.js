@@ -18,8 +18,8 @@ function syncToGoogleSheets(action, order) {
                 normalizedProgress[color] = {
                     nhan_tho: !!det.nhan_tho,
                     ngay_nhan_tho: det.ngay_nhan_tho || null,
+                    giao_khach: !!det.ngay_giao,  // Boolean: true nếu có ngày giao (trước ngay_giao)
                     ngay_giao: det.ngay_giao || null,
-                    giao_khach: !!det.ngay_giao,  // Boolean: true nếu có ngày giao
                     gui_tien_tho: !!det.gui_tien_tho,
                     ngay_gui_tien: det.ngay_gui_tien || null
                 };
