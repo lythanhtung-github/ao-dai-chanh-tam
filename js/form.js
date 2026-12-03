@@ -128,6 +128,8 @@ function handleFormSubmit(e) {
     const id = document.getElementById('f-id').value;
     const name = document.getElementById('f-name').value.trim();
     const group = document.getElementById('f-group').value;
+    const ngay_tao = document.getElementById('f-ngay-tao').value ? document.getElementById('f-ngay-tao').value : getTodayFormatted();
+    const phone = document.getElementById('f-phone').value.trim();
     const price = getTotalPrice();
 
     let gender = null;
@@ -161,6 +163,8 @@ function handleFormSubmit(e) {
             orders[idx].name = name;
             orders[idx].group = group;
             orders[idx].price = price;
+            orders[idx].ngay_tao = ngay_tao;
+            orders[idx].phone = phone;
 
             if (type === 'aodai') {
                 orders[idx].gender = gender;
@@ -198,7 +202,8 @@ function handleFormSubmit(e) {
             lich_su_thanh_toan: [],
             status: 'MỚI',
             ts: Date.now(),
-            ngay_tao: getTodayFormatted()
+            ngay_tao: document.getElementById('f-ngay-tao').value || getTodayFormatted(),
+            phone: document.getElementById('f-phone').value.trim()
         };
         orders.unshift(newOrder);
         showToast('Đã thêm đơn hàng mới!');
