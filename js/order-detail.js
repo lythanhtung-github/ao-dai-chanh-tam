@@ -64,36 +64,36 @@ function renderOrderDetail() {
 
                     <!-- Tầng 2: 3 trạng thái ngang - cuộn ngang trên mobile -->
                     <div class="flex flex-nowrap gap-2.5 p-3 overflow-x-auto" style="gap: 10px; -webkit-overflow-scrolling: touch;">
-                        <!-- Nhận từ thợ: dùng ngay_nhan_tho làm khóa (có ngày = đã nhận) -->
-                        <div class="flex flex-col justify-between gap-2 p-2.5 rounded-lg transition-all flex-shrink-0" style="background: ${det.ngay_nhan_tho ? '#F0FDFA' : '#F8FAFC'}; border: 1px solid ${det.ngay_nhan_tho ? '#00B5B8' : '#E2E8F0'}; border-radius: 8px; min-width: 130px;">
-                            <label class="flex items-center gap-2 cursor-pointer" style="font-size: 13.5px; font-weight: 500;">
-                                <input type="checkbox" onchange="toggleColorState('${order.id}', '${c}', 'ngay_nhan_tho', this.checked ? '${det.ngay_nhan_tho || getTodayFormatted()}' : '')" ${det.ngay_nhan_tho ? 'checked' : ''} class="w-4 h-4 text-sky-600 rounded border-slate-300 focus:ring-sky-600 accent-sky-600">
-                                <span class="${det.ngay_nhan_tho ? 'text-slate-800' : 'text-slate-600'}">Nhận từ thợ</span>
-                            </label>
-                            <div class="relative">
-                                <input type="date" onchange="updateColorDate('${order.id}', '${c}', 'ngay_nhan_tho', this.value)" value="${toInputDate(det.ngay_nhan_tho || '')}" ${det.ngay_nhan_tho ? '' : 'disabled'} title="${det.ngay_nhan_tho || 'Chưa cập nhật'}" class="w-full h-[32px] px-2.5 py-1 rounded-md text-sm transition-all focus:outline-none focus:ring-1 focus:ring-sky-500" style="border: 1px solid ${det.ngay_nhan_tho ? '#00B5B8' : '#CBD5E1'}; border-radius: 6px; font-size: 13px; background: ${det.ngay_nhan_tho ? '#FFFFFF' : '#F1F5F9'}; color: ${det.ngay_nhan_tho ? '#334155' : '#94A3B8'}; cursor: ${det.ngay_nhan_tho ? 'pointer' : 'not-allowed'};">
-                            </div>
+                    <!-- Nhận từ thợ: checkbox dùng nhan_tho, input ngày dùng ngay_nhan_tho -->
+                    <div class="flex flex-col justify-between gap-2 p-2.5 rounded-lg transition-all flex-shrink-0" style="background: ${det.nhan_tho ? '#F0FDFA' : '#F8FAFC'}; border: 1px solid ${det.nhan_tho ? '#00B5B8' : '#E2E8F0'}; border-radius: 8px; min-width: 130px;">
+                        <label class="flex items-center gap-2 cursor-pointer" style="font-size: 13.5px; font-weight: 500;">
+                            <input type="checkbox" onchange="toggleColorState('${order.id}', '${c}', 'ngay_nhan_tho', this.checked ? '${det.ngay_nhan_tho || getTodayFormatted()}' : '')" ${det.nhan_tho ? 'checked' : ''} class="w-4 h-4 text-sky-600 rounded border-slate-300 focus:ring-sky-600 accent-sky-600">
+                            <span class="${det.nhan_tho ? 'text-slate-800' : 'text-slate-600'}">Nhận từ thợ</span>
+                        </label>
+                        <div class="relative">
+                            <input type="date" onchange="updateColorDate('${order.id}', '${c}', 'ngay_nhan_tho', this.value)" value="${toInputDate(det.ngay_nhan_tho || '')}" ${det.ngay_nhan_tho ? '' : 'disabled'} title="${det.ngay_nhan_tho || 'Chưa cập nhật'}" class="w-full h-[32px] px-2.5 py-1 rounded-md text-sm transition-all focus:outline-none focus:ring-1 focus:ring-sky-500" style="border: 1px solid ${det.nhan_tho ? '#00B5B8' : '#CBD5E1'}; border-radius: 6px; font-size: 13px; background: ${det.nhan_tho ? '#FFFFFF' : '#F1F5F9'}; color: ${det.nhan_tho ? '#334155' : '#94A3B8'}; cursor: ${det.nhan_tho ? 'pointer' : 'not-allowed'};">
                         </div>
+                    </div>
 
-                        <!-- Giao khách: dùng ngay_giao làm khóa (có ngày = đã giao) -->
-                        <div class="flex flex-col justify-between gap-2 p-2.5 rounded-lg transition-all flex-shrink-0" style="background: ${det.ngay_giao ? '#F0FDFA' : '#F8FAFC'}; border: 1px solid ${det.ngay_giao ? '#00B5B8' : '#E2E8F0'}; border-radius: 8px; min-width: 130px;">
-                            <label class="flex items-center gap-2 cursor-pointer" style="font-size: 13.5px; font-weight: 500;">
-                                <input type="checkbox" onchange="toggleColorState('${order.id}', '${c}', 'ngay_giao', this.checked ? '${det.ngay_giao || getTodayFormatted()}' : '')" ${det.ngay_giao ? 'checked' : ''} class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-600 accent-emerald-600">
-                                <span class="${det.ngay_giao ? 'text-slate-800' : 'text-slate-600'}">Giao khách</span>
-                            </label>
-                            <div class="relative">
-                                <input type="date" onchange="updateColorDate('${order.id}', '${c}', 'ngay_giao', this.value)" value="${toInputDate(det.ngay_giao || '')}" ${det.ngay_giao ? '' : 'disabled'} title="${det.ngay_giao || 'Chưa cập nhật'}" class="w-full h-[32px] px-2.5 py-1 rounded-md text-sm transition-all focus:outline-none focus:ring-1 focus:ring-emerald-500" style="border: 1px solid ${det.ngay_giao ? '#00B5B8' : '#CBD5E1'}; border-radius: 6px; font-size: 13px; background: ${det.ngay_giao ? '#FFFFFF' : '#F1F5F9'}; color: ${det.ngay_giao ? '#334155' : '#94A3B8'}; cursor: ${det.ngay_giao ? 'pointer' : 'not-allowed'};">
-                            </div>
+                    <!-- Giao khách: checkbox dùng giao_khach, input ngày dùng ngay_giao -->
+                    <div class="flex flex-col justify-between gap-2 p-2.5 rounded-lg transition-all flex-shrink-0" style="background: ${det.giao_khach ? '#F0FDFA' : '#F8FAFC'}; border: 1px solid ${det.giao_khach ? '#00B5B8' : '#E2E8F0'}; border-radius: 8px; min-width: 130px;">
+                        <label class="flex items-center gap-2 cursor-pointer" style="font-size: 13.5px; font-weight: 500;">
+                            <input type="checkbox" onchange="toggleColorState('${order.id}', '${c}', 'ngay_giao', this.checked ? '${det.ngay_giao || getTodayFormatted()}' : '')" ${det.giao_khach ? 'checked' : ''} class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-600 accent-emerald-600">
+                            <span class="${det.giao_khach ? 'text-slate-800' : 'text-slate-600'}">Giao khách</span>
+                        </label>
+                        <div class="relative">
+                            <input type="date" onchange="updateColorDate('${order.id}', '${c}', 'ngay_giao', this.value)" value="${toInputDate(det.ngay_giao || '')}" ${det.ngay_giao ? '' : 'disabled'} title="${det.ngay_giao || 'Chưa cập nhật'}" class="w-full h-[32px] px-2.5 py-1 rounded-md text-sm transition-all focus:outline-none focus:ring-1 focus:ring-emerald-500" style="border: 1px solid ${det.giao_khach ? '#00B5B8' : '#CBD5E1'}; border-radius: 6px; font-size: 13px; background: ${det.giao_khach ? '#FFFFFF' : '#F1F5F9'}; color: ${det.giao_khach ? '#334155' : '#94A3B8'}; cursor: ${det.giao_khach ? 'pointer' : 'not-allowed'};">
                         </div>
+                    </div>
 
-                        <!-- Gửi tiền thợ: dùng ngay_gui_tien làm khóa (có ngày = đã gửi) -->
-                        <div class="flex flex-col justify-between gap-2 p-2.5 rounded-lg transition-all flex-shrink-0" style="background: ${det.ngay_gui_tien ? '#F0FDFA' : '#F8FAFC'}; border: 1px solid ${det.ngay_gui_tien ? '#00B5B8' : '#E2E8F0'}; border-radius: 8px; min-width: 130px;">
+                        <!-- Gửi tiền thợ: checkbox dùng gui_tien_tho, input ngày dùng ngay_gui_tien -->
+                        <div class="flex flex-col justify-between gap-2 p-2.5 rounded-lg transition-all flex-shrink-0" style="background: ${det.gui_tien_tho ? '#F0FDFA' : '#F8FAFC'}; border: 1px solid ${det.gui_tien_tho ? '#00B5B8' : '#E2E8F0'}; border-radius: 8px; min-width: 130px;">
                             <label class="flex items-center gap-2 cursor-pointer" style="font-size: 13.5px; font-weight: 500;">
-                                <input type="checkbox" onchange="toggleColorState('${order.id}', '${c}', 'ngay_gui_tien', this.checked ? '${det.ngay_gui_tien || getTodayFormatted()}' : '')" ${det.ngay_gui_tien ? 'checked' : ''} class="w-4 h-4 text-purple-500 rounded border-slate-300 focus:ring-purple-500 accent-purple-500">
-                                <span class="${det.ngay_gui_tien ? 'text-slate-800' : 'text-slate-600'}">Gửi tiền thợ</span>
+                                <input type="checkbox" onchange="toggleColorState('${order.id}', '${c}', 'ngay_gui_tien', this.checked ? '${det.ngay_gui_tien || getTodayFormatted()}' : '')" ${det.gui_tien_tho ? 'checked' : ''} class="w-4 h-4 text-purple-500 rounded border-slate-300 focus:ring-purple-500 accent-purple-500">
+                                <span class="${det.gui_tien_tho ? 'text-slate-800' : 'text-slate-600'}">Gửi tiền thợ</span>
                             </label>
                             <div class="relative">
-                                <input type="date" onchange="updateColorDate('${order.id}', '${c}', 'ngay_gui_tien', this.value)" value="${toInputDate(det.ngay_gui_tien || '')}" ${det.ngay_gui_tien ? '' : 'disabled'} title="${det.ngay_gui_tien || 'Chưa cập nhật'}" class="w-full h-[32px] px-2.5 py-1 rounded-md text-sm transition-all focus:outline-none focus:ring-1 focus:ring-purple-500" style="border: 1px solid ${det.ngay_gui_tien ? '#00B5B8' : '#CBD5E1'}; border-radius: 6px; font-size: 13px; background: ${det.ngay_gui_tien ? '#FFFFFF' : '#F1F5F9'}; color: ${det.ngay_gui_tien ? '#334155' : '#94A3B8'}; cursor: ${det.ngay_gui_tien ? 'pointer' : 'not-allowed'};">
+                                <input type="date" onchange="updateColorDate('${order.id}', '${c}', 'ngay_gui_tien', this.value)" value="${toInputDate(det.ngay_gui_tien || '')}" ${det.ngay_gui_tien ? '' : 'disabled'} title="${det.ngay_gui_tien || 'Chưa cập nhật'}" class="w-full h-[32px] px-2.5 py-1 rounded-md text-sm transition-all focus:outline-none focus:ring-1 focus:ring-purple-500" style="border: 1px solid ${det.gui_tien_tho ? '#00B5B8' : '#CBD5E1'}; border-radius: 6px; font-size: 13px; background: ${det.gui_tien_tho ? '#FFFFFF' : '#F1F5F9'}; color: ${det.gui_tien_tho ? '#334155' : '#94A3B8'}; cursor: ${det.gui_tien_tho ? 'pointer' : 'not-allowed'};">
                             </div>
                         </div>
                     </div>
@@ -252,13 +252,17 @@ function toggleColorState(orderId, color, field, value) {
     const idx = orders.findIndex(o => o.id === orderId);
     if (idx > -1) {
         const today = getTodayFormatted();
-        // field là 'ngay_giao', value là ngày (dd/mm/yyyy) khi check, rỗng khi uncheck
-        if (field === 'ngay_giao') {
-            orders[idx].chi_tiet_mau[color].ngay_giao = value || null;
-        } else if (field === 'nhan_tho') {
+        // field là 'ngay_nhan_tho' / 'ngay_giao' / 'ngay_gui_tien', value là ngày (dd/mm/yyyy) khi check, rỗng khi uncheck
+        // Đồng bộ boolean flag tương ứng: có ngày = true, không ngày = false
+        if (field === 'ngay_nhan_tho') {
             orders[idx].chi_tiet_mau[color].ngay_nhan_tho = value || null;
-        } else if (field === 'gui_tien_tho') {
+            orders[idx].chi_tiet_mau[color].nhan_tho = !!value;
+        } else if (field === 'ngay_giao') {
+            orders[idx].chi_tiet_mau[color].ngay_giao = value || null;
+            orders[idx].chi_tiet_mau[color].giao_khach = !!value;
+        } else if (field === 'ngay_gui_tien') {
             orders[idx].chi_tiet_mau[color].ngay_gui_tien = value || null;
+            orders[idx].chi_tiet_mau[color].gui_tien_tho = !!value;
         }
         
         evaluateOrderStatus(orders[idx]);
