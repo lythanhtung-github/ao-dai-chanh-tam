@@ -10,7 +10,7 @@ function syncToGoogleSheets(action, order) {
             don_gia = BAG_PRICE;
         }
 
-        // Chuẩn hóa chi_tiet_mau trước khi sync: chỉ gửi ngay_giao (không gửi ngay_giao_khach, giao_khach)
+        // Chuẩn hóa chi_tiet_mau trước khi sync: gửi ngay_giao (ngày) + giao_khach (boolean = có ngày không)
         const normalizedProgress = {};
         if (order.type === 'aodai' && order.chi_tiet_mau && typeof order.chi_tiet_mau === 'object') {
             Object.entries(order.chi_tiet_mau).forEach(([color, det]) => {
@@ -18,7 +18,8 @@ function syncToGoogleSheets(action, order) {
                 normalizedProgress[color] = {
                     nhan_tho: !!det.nhan_tho,
                     ngay_nhan_tho: det.ngay_nhan_tho || null,
-                    ngay_giao: det.ngay_giao || null,  // Chỉ dùng ngay_giao
+                    ngay_giao: det.ngay_giao || null,
+                    giao_khach: !!det.ngay_giao,  // Boolean: true nếu có ngày giao
                     gui_tien_tho: !!det.gui_tien_tho,
                     ngay_gui_tien: det.ngay_gui_tien || null
                 };
