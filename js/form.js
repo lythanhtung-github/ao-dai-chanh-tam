@@ -1,13 +1,13 @@
 // --- FORM & BUSINESS LOGIC ---
-// Đối tượng tiến độ mặc định cho 1 màu áo mới
+// Đối tượng tiến độ mặc định cho 1 màu áo mới — chỉ dùng ngày làm khóa
 function createEmptyColorDetail() {
-    return { nhan_tho: false, ngay_nhan_tho: null, giao_khach: false, ngay_giao: null, gui_tien_tho: false, ngay_gui_tien: null };
+    return { nhan_tho: false, ngay_nhan_tho: null, ngay_giao: null, gui_tien_tho: false, ngay_gui_tien: null };
 }
 
 // Màu có dữ liệu tiến độ (đã nhận/giao/gửi tiền hoặc đã ghi ngày) -> cảnh báo khi xóa
 function colorHasProgress(det) {
     if (!det) return false;
-    return det.nhan_tho || det.giao_khach || det.gui_tien_tho ||
+    return det.nhan_tho || det.gui_tien_tho ||
         det.ngay_nhan_tho || det.ngay_giao || det.ngay_gui_tien;
 }
 

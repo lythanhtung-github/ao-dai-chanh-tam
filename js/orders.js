@@ -158,7 +158,7 @@ function renderOrders() {
 
         if (order.type === 'aodai') {
             const colorDots = (order.colors || []).map(c => `<span class="w-3 h-3 rounded-full ${COLOR_MAP[c] || 'bg-slate-300'} shadow-sm inline-block border border-slate-100"></span>`).join('');
-            const delivered = (order.colors || []).filter(c => order.chi_tiet_mau[c]?.giao_khach).length;
+            const delivered = (order.colors || []).filter(c => order.chi_tiet_mau[c]?.ngay_giao).length;
             const totalColors = (order.colors || []).length;
 
             productInfoMobile = `<div class="flex items-center gap-2"><span class="text-[12px] font-bold text-slate-700">${totalColors} Áo dài</span><div class="flex gap-1">${colorDots}</div></div>`;

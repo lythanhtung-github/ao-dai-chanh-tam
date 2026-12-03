@@ -77,8 +77,8 @@ function seedDemoData() {
             id: 'ORD-1', type: 'aodai', name: 'Nguyễn Thị Hoa', gender: 'Nữ', group: 'TÂM AN', colors: ['CAM', 'LAM'], price: 900000, 
             status: 'ĐANG XỬ LÝ', ts: Date.now() - 86400000, ngay_tao: '01/10/2026',
             chi_tiet_mau: {
-                'CAM': { nhan_tho: true, ngay_nhan_tho: '01/10/2026', giao_khach: false, ngay_giao: null, gui_tien_tho: false, ngay_gui_tien: null },
-                'LAM': { nhan_tho: false, ngay_nhan_tho: null, giao_khach: false, ngay_giao: null, gui_tien_tho: false, ngay_gui_tien: null }
+                'CAM': { nhan_tho: true, ngay_nhan_tho: '01/10/2026', ngay_giao: null, gui_tien_tho: false, ngay_gui_tien: null },
+                'LAM': { nhan_tho: false, ngay_nhan_tho: null, ngay_giao: null, gui_tien_tho: false, ngay_gui_tien: null }
             },
             quantity: 2, delivered_quantity: 0,
             lich_su_thanh_toan: [ { ngay: '01/10/2026', so_tien: 450000, phuong_thuc: 'Chuyển khoản' } ]

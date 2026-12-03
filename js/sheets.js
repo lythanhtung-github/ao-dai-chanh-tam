@@ -10,6 +10,21 @@ function syncToGoogleSheets(action, order) {
             don_gia = BAG_PRICE;
         }
 
+        // Chuẩn hóa chi_tiet_mau trước khi sync: chỉ gửi ngay_giao (không gửi ngay_giao_khach, giao_khach)
+        const normalizedProgress = {};
+        if (order.type === 'aodai' && order.chi_tiet_mau && typeof order.chi_tiet_mau === 'object') {
+            Object.entries(order.chi_tiet_mau).forEach(([color, det]) => {
+                if (!det || typeof det !== 'object') return;
+                normalizedProgress[color] = {
+                    nhan_tho: !!det.nhan_tho,
+                    ngay_nhan_tho: det.ngay_nhan_tho || null,
+                    ngay_giao: det.ngay_giao || null,  // Chỉ dùng ngay_giao
+                    gui_tien_tho: !!det.gui_tien_tho,
+                    ngay_gui_tien: det.ngay_gui_tien || null
+                };
+            });
+        }
+
         const payload = {
             action: action, 
             sheetName: sheetName,
@@ -26,7 +41,7 @@ function syncToGoogleSheets(action, order) {
                 da_thu: getPaidAmount(order),
                 trang_thai_tong: order.status,
                 lich_su_thu_tien: order.lich_su_thanh_toan || [],
-                tien_do_san_pham: order.type === 'aodai' ? (order.chi_tiet_mau || {}) : null,
+                tien_do_san_pham: order.type === 'aodai' ? (Object.keys(normalizedProgress).length > 0 ? normalizedProgress : null) : null,
                 tien_do_giao_tui: order.type === 'tui' ? { da_giao: order.delivered_quantity || 0 } : null,
                 ghi_chu: "" 
             }
@@ -233,6 +248,28 @@ function parseGoogleSheetObject(json, type) {
                 }
             }
 
+            // Chuẩn hóa tiến độ màu: sheet cũ có cả ngay_giao_khach + giao_khach + ngay_giao
+            // Thống nhất CHỈ DÙNG ngay_giao (xóa ngay_giao_khach, giao_khach).
+            // gia_khach boolean = !!ngay_giao (có ngày là đã giao, không có là chưa).
+            const normalizedChiTietMau = {};
+            if (obj.tien_do_san_pham && typeof obj.tien_do_san_pham === 'object') {
+                Object.entries(obj.tien_do_san_pham).forEach(([color, det]) => {
+                    if (!det || typeof det !== 'object') {
+                        normalizedChiTietMau[color] = { nhan_tho: false, ngay_nhan_tho: null, ngay_giao: null, gui_tien_tho: false, ngay_gui_tien: null };
+                        return;
+                    }
+                    // Gộp: nếu có ngay_giao_khach mà chưa có ngay_giao thì dùng ngay_giao_khach
+                    const ngayGiao = det.ngay_giao || det.ngay_giao_khach || null;
+                    normalizedChiTietMau[color] = {
+                        nhan_tho: !!det.nhan_tho,
+                        ngay_nhan_tho: parseToDDMMYYYY(det.ngay_nhan_tho || '') || null,
+                        ngay_giao: ngayGiao ? parseToDDMMYYYY(ngayGiao) : null,
+                        gui_tien_tho: !!det.gui_tien_tho,
+                        ngay_gui_tien: parseToDDMMYYYY(det.ngay_gui_tien || '') || null
+                    };
+                });
+            }
+
             // Mapping sang Object chuẩn của app
             // id chỉ giữ ký tự an toàn (A-Za-z0-9_-) vì id được nhúng vào attribute onclick
             return {
@@ -252,7 +289,7 @@ function parseGoogleSheetObject(json, type) {
                     const t = new Date(Number(yyyy), Number(mm) - 1, Number(dd)).getTime();
                     return isNaN(t) ? Date.now() : t;
                 })(),
-                chi_tiet_mau: obj.tien_do_san_pham || {},
+                chi_tiet_mau: normalizedChiTietMau,
                 quantity: Number(obj.so_luong) || 1,
                 delivered_quantity: obj.tien_do_giao_tui ? (Number(obj.tien_do_giao_tui.da_giao) || 0) : 0,
                 lich_su_thanh_toan: parsedHistory
