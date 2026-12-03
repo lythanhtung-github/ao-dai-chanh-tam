@@ -54,6 +54,57 @@
 </head>
 <body class="bg-main-bg min-h-screen flex">
 
+    <!-- LOGIN SCREEN (che toàn bộ app, đăng nhập đúng mới thấy hệ thống).
+         Lưu ý: ẩn/hiện bằng inline style display (class hidden không thắng inline display:flex) -->
+    <div id="login-screen" class="fixed inset-0" style="z-index: 80; background: linear-gradient(160deg, #1D2B36 0%, #16222B 55%, #131D25 100%); display: none; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;" role="dialog" aria-label="Đăng nhập hệ thống">
+        <div id="login-card" style="width: 100%; max-width: 400px; background: #FFFFFF; border-radius: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); padding: 36px 32px;">
+            <!-- Logo & tiêu đề -->
+            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 24px;">
+                <div style="width: 56px; height: 56px; border-radius: 14px; background: #00B5B8; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; box-shadow: 0 8px 20px rgba(0, 181, 184, 0.35);">
+                    <i class="fa-solid fa-shirt" style="font-size: 26px; color: #FFFFFF;"></i>
+                </div>
+                <h1 style="font-size: 22px; font-weight: 700; color: #1E293B; margin: 0;">Chánh Tâm</h1>
+                <p style="font-size: 13px; color: #64748B; margin: 6px 0 0 0;">Đăng nhập để quản lý xưởng may</p>
+            </div>
+
+            <!-- Lỗi đăng nhập (ẩn/hiện bằng inline display) -->
+            <div id="login-error" style="display: none; align-items: flex-start; gap: 8px; background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; font-size: 13px; border-radius: 8px; padding: 10px 12px; margin-bottom: 16px;">
+                <i class="fa-solid fa-circle-exclamation" style="margin-top: 2px;"></i>
+                <span id="login-error-text"></span>
+            </div>
+
+            <form onsubmit="return handleLogin(event)" novalidate>
+                <!-- Tài khoản -->
+                <div style="margin-bottom: 14px;">
+                    <label for="login-username" style="display: block; font-size: 12.5px; font-weight: 600; color: #475569; margin-bottom: 6px;">Tài khoản</label>
+                    <div style="position: relative;">
+                        <i class="fa-solid fa-user" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #94A3B8;"></i>
+                        <input type="text" id="login-username" autocomplete="username" placeholder="Nhập tài khoản" style="width: 100%; box-sizing: border-box; padding: 11px 14px 11px 40px; font-size: 14px; color: #1E293B; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; outline: none; transition: border-color 0.15s, box-shadow 0.15s;" onfocus="this.style.borderColor='#00B5B8'; this.style.boxShadow='0 0 0 3px rgba(0,181,184,0.15)'" onblur="this.style.borderColor='#E2E8F0'; this.style.boxShadow='none'">
+                    </div>
+                </div>
+
+                <!-- Mật khẩu -->
+                <div style="margin-bottom: 20px;">
+                    <label for="login-password" style="display: block; font-size: 12.5px; font-weight: 600; color: #475569; margin-bottom: 6px;">Mật khẩu</label>
+                    <div style="position: relative;">
+                        <i class="fa-solid fa-lock" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #94A3B8;"></i>
+                        <input type="password" id="login-password" autocomplete="current-password" placeholder="Nhập mật khẩu" style="width: 100%; box-sizing: border-box; padding: 11px 44px 11px 40px; font-size: 14px; color: #1E293B; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; outline: none; transition: border-color 0.15s, box-shadow 0.15s;" onfocus="this.style.borderColor='#00B5B8'; this.style.boxShadow='0 0 0 3px rgba(0,181,184,0.15)'" onblur="this.style.borderColor='#E2E8F0'; this.style.boxShadow='none'">
+                        <button type="button" onclick="toggleLoginPassword()" aria-label="Hiện/ẩn mật khẩu" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: none; background: transparent; cursor: pointer; padding: 6px; color: #94A3B8;">
+                            <i id="login-password-eye" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Nút đăng nhập -->
+                <button type="submit" id="login-submit-btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; font-size: 14.5px; font-weight: 600; color: #FFFFFF; background: #00B5B8; border: none; border-radius: 10px; cursor: pointer; transition: background 0.15s, transform 0.1s;" onmouseover="if(!this.disabled) this.style.background='#009FA2'" onmouseout="if(!this.disabled) this.style.background='#00B5B8'">
+                    <i id="login-btn-spinner" class="fa-solid fa-circle-notch fa-spin hidden" style="display: none;"></i>
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span id="login-btn-text">Đăng nhập</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- MOBILE SIDEBAR OVERLAY -->
     <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden transition-opacity duration-300 opacity-0" aria-hidden="true"></div>
 
@@ -188,19 +239,19 @@
                                 <i class="fa-solid fa-user text-white text-lg"></i>
                             </div>
                             <div class="hidden sm:block text-left">
-                                <p class="font-medium text-sm text-text-primary truncate max-w-[120px]">Admin Chánh Tâm</p>
+                                <p id="user-display-name" class="font-medium text-sm text-text-primary truncate max-w-[120px]">Admin Chánh Tâm</p>
                                 <p class="text-xs text-slate-500 truncate">Quản trị viên</p>
                             </div>
                         </button>
-                        <div id="user-dropdown" class="dropdown-menu hidden" role="menu" style="position: absolute; top: calc(100% + 8px); right: 0; width: 220px; z-index: 1000; display: none; background-color: #FFFFFF; border-radius: 8px; border: 1px solid #E5E7EB; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); padding: 6px 0;">
+                        <div id="user-dropdown" class="dropdown-menu hidden" role="menu" style="position: absolute; top: calc(100% + 8px); right: 0; width: 220px; z-index: 1000; background-color: #FFFFFF; border-radius: 8px; border: 1px solid #E5E7EB; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); padding: 6px 0;">
                             <div class="px-3 py-3 border-b border-slate-100">
                                 <div class="flex items-center gap-3">
                                     <div class="w-10 h-10 rounded-full bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center flex-shrink-0">
                                         <i class="fa-solid fa-user text-white text-xl"></i>
                                     </div>
                                     <div>
-                                        <p class="font-semibold text-sm text-text-primary">Admin Chánh Tâm</p>
-                                        <p class="text-xs text-slate-500">admin@chanhtam.vn</p>
+                                        <p id="user-dropdown-name" class="font-semibold text-sm text-text-primary">Admin Chánh Tâm</p>
+                                        <p id="user-dropdown-sub" class="text-xs text-slate-500">admin@chanhtam.vn</p>
                                     </div>
                                 </div>
                             </div>
@@ -956,6 +1007,7 @@
     <script src="js/prices.js"></script>
     <script src="js/form.js"></script>
     <script src="js/order-detail.js"></script>
+    <script src="js/auth.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

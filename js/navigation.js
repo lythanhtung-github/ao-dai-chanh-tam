@@ -214,26 +214,37 @@ function switchFormType(type) {
 }
 
 // Toggle dropdown menus
+// CSS điều khiển hiển thị bằng .dropdown-menu.show (display:block),
+// nên toggle class 'show' (kèm 'hidden' cho các chỗ dùng kiểu cũ)
 function toggleDropdown(dropdownId) {
     const dropdown = document.getElementById(dropdownId);
-    const isOpen = !dropdown.classList.contains('hidden');
-    
+    if (!dropdown) return;
+    const isOpen = dropdown.classList.contains('show');
+
     // Close all other dropdowns
     document.querySelectorAll('[id$="-dropdown"]').forEach(d => {
-        if (d.id !== dropdownId) d.classList.add('hidden');
+        if (d.id !== dropdownId) {
+            d.classList.remove('show');
+            d.classList.add('hidden');
+        }
     });
-    
+
     if (isOpen) {
+        dropdown.classList.remove('show');
         dropdown.classList.add('hidden');
     } else {
         dropdown.classList.remove('hidden');
+        dropdown.classList.add('show');
     }
 }
 
 // Close dropdowns when clicking outside
 document.addEventListener('click', (e) => {
     if (!e.target.closest('[onclick^="toggleDropdown"]') && !e.target.closest('[id$="-dropdown"]')) {
-        document.querySelectorAll('[id$="-dropdown"]').forEach(d => d.classList.add('hidden'));
+        document.querySelectorAll('[id$="-dropdown"]').forEach(d => {
+            d.classList.remove('show');
+            d.classList.add('hidden');
+        });
     }
 });
 
@@ -261,10 +272,12 @@ function markAllRead() {
     }
 }
 
-// Logout
+// Logout: xóa phiên đăng nhập và quay lại màn hình đăng nhập (tải lại trang cho sạch state)
 function logout() {
     if (confirm('Bạn có chắc muốn đăng xuất?')) {
+        clearSession();
+        currentUser = null;
         showToast('Đăng xuất thành công');
-        // Add logout logic here
+        setTimeout(() => window.location.reload(), 600);
     }
 }

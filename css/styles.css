@@ -1679,3 +1679,34 @@ body {
     width: 100%;
   }
 }
+/* ================= MÀN HÌNH ĐĂNG NHẬP ================= */
+
+/* Hiệu ứng rung khi sai tài khoản/mật khẩu */
+@keyframes loginShake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-10px); }
+  30% { transform: translateX(10px); }
+  45% { transform: translateX(-7px); }
+  60% { transform: translateX(7px); }
+  80% { transform: translateX(-3px); }
+}
+
+.login-shake {
+  animation: loginShake 0.45s ease-in-out;
+}
+
+/* Hiệu ứng mờ dần khi rời màn hình đăng nhập (vào hệ thống) */
+#login-screen {
+  transition: opacity 0.25s ease;
+}
+
+#login-screen.login-leave {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Nút đăng nhập bị vô hiệu khi đang kiểm tra/tải */
+#login-submit-btn:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}

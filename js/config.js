@@ -3,6 +3,7 @@ const GOOGLE_SHEET_ID = '1lyZTSXRJLqD8rSiSrJceDL3RfRaBrSX6GfovCHdIuAo';
 const SHEET_AODAI = 'AO-DAI';
 const SHEET_TUI = 'TUI';
 const SHEET_GIA = 'GIA-AO-DAI';
+const SHEET_TAI_KHOAN = 'TAI-KHOAN'; // cột: ID, tai_khoan, mat_khau
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwv2vpcGMzGWVVLLg5uJDkGpDkeKOtGHdXyej87fb2u5nJ0yV_XYfj23ACKOd-MpC0/exec';
 
 const STATUS_FLOW = ['MỚI', 'ĐANG XỬ LÝ', 'HOÀN TẤT'];
@@ -32,10 +33,12 @@ const BAG_PRICE = 60000;
 const STORAGE_KEY = 'chanhtam_orders_v3';
 const STORAGE_PRICES_KEY = 'chanhtam_prices_v3';
 const STORAGE_PENDING_KEY = 'chanhtam_pending_sync_v1';
+const STORAGE_SESSION_KEY = 'chanhtam_session_v1'; // phiên đăng nhập (sessionStorage)
 
 // --- STATE ---
 let orders = [];
 let prices = [];
+let currentUser = null; // { id, tai_khoan } sau khi đăng nhập thành công
 let currentTab = 'dashboard';
 let currentListType = 'aodai'; // 'aodai' or 'tui'
 let currentPage = 1;
