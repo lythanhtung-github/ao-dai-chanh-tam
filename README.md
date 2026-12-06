@@ -1,5 +1,11 @@
 # Quản Lý Áo Dài & Túi Chánh Tâm
 
+![Build Status](https://img.shields.io/github/actions/workflow/status/USERNAME/ao-dai-chanh-tam/deploy.yml?branch=main&label=Build)
+![Deploy Preview](https://img.shields.io/github/deployments/USERNAME/ao-dai-chanh-tam/github-pages?label=Deploy%20Preview)
+![License](https://img.shields.io/badge/License-MIT-blue.svg)
+![Node Version](https://img.shields.io/badge/Node-%3E%3D20-green.svg)
+![Tailwind](https://img.shields.io/badge/Tailwind-3.4-38B2AC?logo=tailwind-css)
+
 Web app quản lý đơn hàng xưởng may Áo Dài & Túi Chánh Tâm: danh sách đơn, tiến độ từng màu áo, lịch sử thu tiền, bảng giá — đồng bộ 2 chiều với Google Sheets.
 
 ## Tính năng

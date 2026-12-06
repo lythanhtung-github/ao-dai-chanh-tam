@@ -6,19 +6,33 @@ const root = path.join(__dirname, '..');
 
 let failed = 0;
 function check(name, cond) {
-    console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
-    if (!cond) failed++;
+  console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
+  if (!cond) failed++;
 }
 
 // ---- 1) Class Tailwind dùng trong order-detail.js phải có trong css đã build ----
 // Bỏ ký tự escape trong css minify (vd ".gap-1\.5" -> ".gap-1.5") rồi soi chuỗi thường
 const css = fs.readFileSync(path.join(root, 'css', 'tailwind.css'), 'utf8').replace(/\\/g, '');
 const js = fs.readFileSync(path.join(root, 'js', 'order-detail.js'), 'utf8');
-['gap-1.5', 'w-7', 'h-7', 'shadow-inner', 'rounded-xl', 'text-[12.5px]',
- 'text-teal-600', 'text-slate-400', 'text-slate-300', 'text-teal-500',
- 'grid-cols-3', 'cursor-pointer', 'transition-all'
+[
+  'gap-1.5',
+  'w-7',
+  'h-7',
+  'shadow-inner',
+  'rounded-xl',
+  'text-[12.5px]',
+  'text-teal-600',
+  'text-slate-400',
+  'text-slate-300',
+  'text-teal-500',
+  'grid-cols-3',
+  'cursor-pointer',
+  'transition-all',
 ].forEach(cls => {
-    check('css có .' + cls, css.includes('.' + cls + '{') || css.includes('.' + cls + ':') || css.includes('.' + cls + ','));
+  check(
+    'css có .' + cls,
+    css.includes('.' + cls + '{') || css.includes('.' + cls + ':') || css.includes('.' + cls + ',')
+  );
 });
 
 // ---- 2) Nút "Sửa" đã bị xóa khỏi màn hình chi tiết ----
@@ -66,10 +80,16 @@ function evaluateOrderStatus(order) {
 `;
 
 // Trích hàm toggleDetailColor từ file thật để test đúng code đang chạy
-const m = js.match(/\/\/ Thêm\/bớt màu áo[\s\S]*?function toggleDetailColor\(orderId, color\) \{[\s\S]*?\n\}/);
+const m = js.match(
+  /\/\/ Thêm\/bớt màu áo[\s\S]*?function toggleDetailColor\(orderId, color\) \{[\s\S]*?\n\}/
+);
 check('trích được toggleDetailColor từ file', !!m);
 
-const full = sandbox + '\n' + (m ? m[0] : '') + `
+const full =
+  sandbox +
+  '\n' +
+  (m ? m[0] : '') +
+  `
 // ---- Test ----
 const order = {
     id: 'ORD-1', type: 'aodai', status: 'MỚI', price: 900000,
@@ -117,10 +137,10 @@ check('toast lỗi khi chặn', toasts.some(t => t.type === 'error' && t.msg.inc
 `;
 
 try {
-    eval(full);
+  eval(full);
 } catch (err) {
-    console.log('FAIL  chạy test bị lỗi: ' + err.message);
-    failed++;
+  console.log('FAIL  chạy test bị lỗi: ' + err.message);
+  failed++;
 }
 
 console.log(failed === 0 ? '\n==> TẤT CẢ PASS' : '\n==> CÓ ' + failed + ' TEST FAIL');

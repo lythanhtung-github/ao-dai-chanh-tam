@@ -8,7 +8,9 @@ const root = path.join(__dirname, '..');
 
 const tailwind = fs.readFileSync(path.join(root, 'css', 'tailwind.css'), 'utf8').replace(/\\/g, '');
 const styles = fs.readFileSync(path.join(root, 'css', 'styles.css'), 'utf8');
-const fontawesome = fs.readFileSync(path.join(root, 'assets', 'css', 'fontawesome-all.min.css'), 'utf8').replace(/\\/g, '');
+const fontawesome = fs
+  .readFileSync(path.join(root, 'assets', 'css', 'fontawesome-all.min.css'), 'utf8')
+  .replace(/\\/g, '');
 const js = fs.readFileSync(path.join(root, 'js', 'order-detail.js'), 'utf8');
 
 // Trích mọi token trong class="..." của order-detail.js.
@@ -19,32 +21,34 @@ const re = /class="([^"]*)"/g;
 const classNameRe = /^[A-Za-z][A-Za-z0-9_\-\[\].%:/]*$/;
 let m;
 while ((m = re.exec(js)) !== null) {
-    m[1].split(/\s+/).forEach(c => { if (c && classNameRe.test(c)) classTokens.add(c); });
+  m[1].split(/\s+/).forEach(c => {
+    if (c && classNameRe.test(c)) classTokens.add(c);
+  });
 }
 
 let failed = 0;
 function check(name, cond) {
-    console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
-    if (!cond) failed++;
+  console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
+  if (!cond) failed++;
 }
 
 // Class có variant (hover:, focus:, peer-checked:...) trong CSS xuất hiện dạng
 // ".focus\:ring-sky-500:focus{" -> sau khi bỏ "\\" là ".focus:ring-sky-500:focus{"
 // nên soi nguyên token kèm các ký tự đi sau hợp lệ ({ : , > space ~).
 function inCss(cls) {
-    const bare = '.' + cls;
-    const followed = [bare + '{', bare + ':', bare + ',', bare + '>', bare + ' ', bare + '~'];
-    const sources = cls.startsWith('fa-') ? [fontawesome] : [tailwind, styles];
-    return sources.some(src => followed.some(f => src.includes(f)));
+  const bare = '.' + cls;
+  const followed = [bare + '{', bare + ':', bare + ',', bare + '>', bare + ' ', bare + '~'];
+  const sources = cls.startsWith('fa-') ? [fontawesome] : [tailwind, styles];
+  return sources.some(src => followed.some(f => src.includes(f)));
 }
 
 classTokens.forEach(cls => {
-    check('.' + cls, inCss(cls));
+  check('.' + cls, inCss(cls));
 });
 
 // order-detail.js không còn khối màu cũ + có chip màu
 ['colorsEditHtml', 'Màu sắc áo dài'].forEach(s => {
-    check('đã bỏ "' + s + '"', !js.includes(s));
+  check('đã bỏ "' + s + '"', !js.includes(s));
 });
 check('có colorPillsHtml (chip màu)', js.includes('colorPillsHtml'));
 

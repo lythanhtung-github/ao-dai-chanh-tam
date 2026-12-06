@@ -1,0 +1,71 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: ao-dai-chanh-tam/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: ./ao-dai-chanh-tam
+
+      - name: Build Tailwind CSS
+        run: npm run build:css
+        working-directory: ./ao-dai-chanh-tam
+
+      - name: Lint JS
+        run: npm run lint
+        working-directory: ./ao-dai-chanh-tam
+
+      - name: Format check
+        run: npm run format:check
+        working-directory: ./ao-dai-chanh-tam
+
+      - name: Run tests
+        run: |
+          node tests/verify-deploy-css.js
+          node tests/verify-gia-ao-dai.js
+          node tests/verify-order-detail-colors.js
+          node tests/verify-detail-compact-css.js
+          node tests/verify-footer-buttons-spec.js
+          node tests/verify-name-edit-css.js
+        working-directory: ./ao-dai-chanh-tam
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./ao-dai-chanh-tam
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
