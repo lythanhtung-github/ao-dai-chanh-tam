@@ -1,0 +1,2945 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#1D2B36" />
+    <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
+    <link rel="shortcut icon" href="assets/favicon-64.png" />
+    <title>Quản Lý Áo Dài & Túi Chánh Tâm</title>
+    <!-- Preconnect/Preload for fonts - faster font loading -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="assets/css/be-vietnam-pro.css" />
+    <link rel="preload" as="style" href="assets/css/fontawesome-all.min.css" />
+    <!-- Tailwind CSS (built offline) -->
+    <link rel="stylesheet" href="css/tailwind.css" />
+    <!-- Google Fonts: Be Vietnam Pro (local) -->
+    <link
+      rel="stylesheet"
+      href="assets/css/be-vietnam-pro.css"
+      media="print"
+      onload="this.media = 'all'"
+    />
+    <!-- FontAwesome 6 (local) -->
+    <link
+      rel="stylesheet"
+      href="assets/css/fontawesome-all.min.css"
+      media="print"
+      onload="this.media = 'all'"
+    />
+    <!-- Custom styles -->
+    <link rel="stylesheet" href="css/styles.css" media="print" onload="this.media = 'all'" />
+    <!-- Force CSS variables for sidebar - ensure they're available before Tailwind -->
+    <style>
+      :root {
+        --bg-sidebar: #1d2b36;
+        --bg-sidebar-active: #131d25;
+        --bg-sidebar-submenu: #16222b;
+        --bg-sidebar-card: #141e26;
+        --text-sidebar: #b8c7ce;
+        --text-sidebar-muted: #94a3b8;
+        --text-sidebar-inactive: #7a8b9a;
+        --text-sidebar-hover: #ffffff;
+        --text-sidebar-active: #ffffff;
+        --bg-sidebar-hover: rgba(255, 255, 255, 0.06);
+        --bg-sidebar-active: #131d25;
+        --border-sidebar-active: #00b5b8;
+        --color-teal: #00b5b8;
+        --color-teal-light: rgba(0, 181, 184, 0.15);
+        --color-emerald: #10b981;
+        --color-amber: #f59e0b;
+        --color-rose: #f43f5e;
+        --bg-submenu: #16222b;
+        --border-submenu: rgba(255, 255, 255, 0.1);
+        --text-submenu: #9eb0bd;
+        --text-submenu-active: #ffffff;
+        --dot-submenu-active: #00b5b8;
+        --bg-sync-card: #141e26;
+        --border-sync-card: rgba(255, 255, 255, 0.08);
+        --border-sync-hover: #00b5b8;
+        --bg-sync-hover: #192630;
+        --color-teal: #00b5b8;
+        --color-pink: #e83e8c;
+        --color-orange: #ff5722;
+        --color-cyan: #00bcd4;
+        --color-blue-card: #3bafda;
+      }
+    </style>
+  </head>
+  <body class="bg-main-bg min-h-screen flex">
+    <!-- HỘP THOẠI XÁC NHẬN ĐĂNG XUẤT (thay confirm() trình duyệt).
+         Ẩn/hiện bằng inline display + opacity như login screen -->
+    <div
+      id="logout-confirm-modal"
+      class="fixed inset-0"
+      style="
+        z-index: 90;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+        opacity: 1;
+        transition: opacity 0.2s ease;
+      "
+      role="dialog"
+      aria-modal="true"
+      aria-label="Xác nhận đăng xuất"
+      onclick="closeLogoutConfirm()"
+    >
+      <div
+        id="logout-confirm-card"
+        onclick="event.stopPropagation()"
+        style="
+          width: 100%;
+          max-width: 380px;
+          background: #ffffff;
+          border-radius: 14px;
+          box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+          padding: 26px 24px 22px;
+          text-align: center;
+          transform: scale(1);
+          transition: transform 0.2s ease;
+        "
+      >
+        <div
+          style="
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: #ffe9ec;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+          "
+        >
+          <i class="fa-solid fa-right-from-bracket" style="font-size: 24px; color: #f43f5e"></i>
+        </div>
+        <h3 style="font-size: 18px; font-weight: 700; color: #1e293b; margin: 0 0 6px">
+          Đăng xuất?
+        </h3>
+        <p style="font-size: 13.5px; color: #64748b; margin: 0 0 20px; line-height: 1.5">
+          Bạn sẽ cần đăng nhập lại để tiếp tục<br />quản lý xưởng may Chánh Tâm.
+        </p>
+        <div style="display: flex; gap: 10px">
+          <button
+            type="button"
+            onclick="closeLogoutConfirm()"
+            style="
+              flex: 1;
+              padding: 11px 14px;
+              font-size: 14px;
+              font-weight: 600;
+              color: #475569;
+              background: #f1f5f9;
+              border: none;
+              border-radius: 10px;
+              cursor: pointer;
+              transition: background 0.15s;
+            "
+            onmouseover="this.style.background = '#E2E8F0'"
+            onmouseout="this.style.background = '#F1F5F9'"
+          >
+            Hủy
+          </button>
+          <button
+            type="button"
+            id="logout-confirm-btn"
+            onclick="confirmLogout()"
+            style="
+              flex: 1;
+              padding: 11px 14px;
+              font-size: 14px;
+              font-weight: 600;
+              color: #ffffff;
+              background: #f43f5e;
+              border: none;
+              border-radius: 10px;
+              cursor: pointer;
+              transition: background 0.15s;
+            "
+            onmouseover="this.style.background = '#E11D48'"
+            onmouseout="this.style.background = '#F43F5E'"
+          >
+            <i class="fa-solid fa-right-from-bracket" style="margin-right: 6px"></i>Đăng xuất
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGIN SCREEN (che toàn bộ app, đăng nhập đúng mới thấy hệ thống).
+         Lưu ý: ẩn/hiện bằng inline style display (class hidden không thắng inline display:flex) -->
+    <div
+      id="login-screen"
+      class="fixed inset-0"
+      style="
+        z-index: 80;
+        background: linear-gradient(160deg, #1d2b36 0%, #16222b 55%, #131d25 100%);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        overflow-y: auto;
+      "
+      role="dialog"
+      aria-label="Đăng nhập hệ thống"
+    >
+      <div
+        id="login-card"
+        style="
+          width: 100%;
+          max-width: 400px;
+          background: #ffffff;
+          border-radius: 16px;
+          box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+          padding: 36px 32px;
+        "
+      >
+        <!-- Logo & tiêu đề -->
+        <div
+          style="
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 24px;
+          "
+        >
+          <div
+            style="
+              width: 56px;
+              height: 56px;
+              border-radius: 14px;
+              background: #00b5b8;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              margin-bottom: 14px;
+              box-shadow: 0 8px 20px rgba(0, 181, 184, 0.35);
+            "
+          >
+            <i class="fa-solid fa-shirt" style="font-size: 26px; color: #ffffff"></i>
+          </div>
+          <h1 style="font-size: 22px; font-weight: 700; color: #1e293b; margin: 0">Chánh Tâm</h1>
+          <p style="font-size: 13px; color: #64748b; margin: 6px 0 0 0">
+            Đăng nhập để quản lý xưởng may
+          </p>
+        </div>
+
+        <!-- Lỗi đăng nhập (ẩn/hiện bằng inline display) -->
+        <div
+          id="login-error"
+          style="
+            display: none;
+            align-items: flex-start;
+            gap: 8px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            font-size: 13px;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+          "
+        >
+          <i class="fa-solid fa-circle-exclamation" style="margin-top: 2px"></i>
+          <span id="login-error-text"></span>
+        </div>
+
+        <form onsubmit="return handleLogin(event);" novalidate>
+          <!-- Tài khoản -->
+          <div style="margin-bottom: 14px">
+            <label
+              for="login-username"
+              style="
+                display: block;
+                font-size: 12.5px;
+                font-weight: 600;
+                color: #475569;
+                margin-bottom: 6px;
+              "
+              >Tài khoản</label
+            >
+            <div style="position: relative">
+              <i
+                class="fa-solid fa-user"
+                style="
+                  position: absolute;
+                  left: 14px;
+                  top: 50%;
+                  transform: translateY(-50%);
+                  font-size: 14px;
+                  color: #94a3b8;
+                "
+              ></i>
+              <input
+                type="text"
+                id="login-username"
+                autocomplete="username"
+                placeholder="Nhập tài khoản"
+                style="
+                  width: 100%;
+                  box-sizing: border-box;
+                  padding: 11px 14px 11px 40px;
+                  font-size: 14px;
+                  color: #1e293b;
+                  background: #f8fafc;
+                  border: 1px solid #e2e8f0;
+                  border-radius: 10px;
+                  outline: none;
+                  transition:
+                    border-color 0.15s,
+                    box-shadow 0.15s;
+                "
+                onfocus="
+                  this.style.borderColor = '#00B5B8';
+                  this.style.boxShadow = '0 0 0 3px rgba(0,181,184,0.15)';
+                "
+                onblur="
+                  this.style.borderColor = '#E2E8F0';
+                  this.style.boxShadow = 'none';
+                "
+              />
+            </div>
+          </div>
+
+          <!-- Mật khẩu -->
+          <div style="margin-bottom: 20px">
+            <label
+              for="login-password"
+              style="
+                display: block;
+                font-size: 12.5px;
+                font-weight: 600;
+                color: #475569;
+                margin-bottom: 6px;
+              "
+              >Mật khẩu</label
+            >
+            <div style="position: relative">
+              <i
+                class="fa-solid fa-lock"
+                style="
+                  position: absolute;
+                  left: 14px;
+                  top: 50%;
+                  transform: translateY(-50%);
+                  font-size: 14px;
+                  color: #94a3b8;
+                "
+              ></i>
+              <input
+                type="password"
+                id="login-password"
+                autocomplete="current-password"
+                placeholder="Nhập mật khẩu"
+                style="
+                  width: 100%;
+                  box-sizing: border-box;
+                  padding: 11px 44px 11px 40px;
+                  font-size: 14px;
+                  color: #1e293b;
+                  background: #f8fafc;
+                  border: 1px solid #e2e8f0;
+                  border-radius: 10px;
+                  outline: none;
+                  transition:
+                    border-color 0.15s,
+                    box-shadow 0.15s;
+                "
+                onfocus="
+                  this.style.borderColor = '#00B5B8';
+                  this.style.boxShadow = '0 0 0 3px rgba(0,181,184,0.15)';
+                "
+                onblur="
+                  this.style.borderColor = '#E2E8F0';
+                  this.style.boxShadow = 'none';
+                "
+              />
+              <button
+                type="button"
+                onclick="toggleLoginPassword()"
+                aria-label="Hiện/ẩn mật khẩu"
+                style="
+                  position: absolute;
+                  right: 10px;
+                  top: 50%;
+                  transform: translateY(-50%);
+                  border: none;
+                  background: transparent;
+                  cursor: pointer;
+                  padding: 6px;
+                  color: #94a3b8;
+                "
+              >
+                <i id="login-password-eye" class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Nút đăng nhập -->
+          <button
+            type="submit"
+            id="login-submit-btn"
+            style="
+              width: 100%;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              gap: 8px;
+              padding: 12px 16px;
+              font-size: 14.5px;
+              font-weight: 600;
+              color: #ffffff;
+              background: #00b5b8;
+              border: none;
+              border-radius: 10px;
+              cursor: pointer;
+              transition:
+                background 0.15s,
+                transform 0.1s;
+            "
+            onmouseover="if (!this.disabled) this.style.background = '#009FA2';"
+            onmouseout="if (!this.disabled) this.style.background = '#00B5B8';"
+          >
+            <i
+              id="login-btn-spinner"
+              class="fa-solid fa-circle-notch fa-spin hidden"
+              style="display: none"
+            ></i>
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span id="login-btn-text">Đăng nhập</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MOBILE SIDEBAR OVERLAY -->
+    <div
+      id="sidebar-overlay"
+      onclick="toggleSidebar()"
+      class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden transition-opacity duration-300 opacity-0"
+      aria-hidden="true"
+    ></div>
+
+    <!-- SIDEBAR (DARK) - 250px fixed width, flex column, 3 zones -->
+    <aside
+      id="sidebar"
+      class="sidebar fixed inset-y-0 left-0 z-50 w-[250px] bg-[#1D2B36] flex flex-col transform -translate-x-full lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 transition-transform duration-300 ease-out"
+      role="navigation"
+      aria-label="Menu chính"
+      style="font-family: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif; line-height: 1.4"
+    >
+      <!-- ZONE 1: HEADER (Fixed top) -->
+      <div class="flex-shrink-0 p-4 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-teal-500 flex items-center justify-center">
+            <i class="fa-solid fa-shirt text-white text-lg" style="font-size: 18px"></i>
+          </div>
+          <div class="flex-1 min-w-0" id="sidebar-brand-text">
+            <h1 class="text-white font-bold text-lg leading-tight" style="font-size: 16px">
+              Chánh Tâm
+            </h1>
+            <p
+              class="text-[var(--text-sidebar-muted)] text-xs uppercase tracking-wider mt-1"
+              style="font-size: 11px; letter-spacing: 0.8px; color: #94a3b8"
+            >
+              QUẢN LÝ XƯỞNG MAY
+            </p>
+          </div>
+        </div>
+        <!-- (Đã bỏ nút X đóng menu mobile — chạm ra ngoài overlay là đủ để đóng) -->
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav
+        class="flex-1 overflow-y-auto px-3 py-3 space-y-0.5"
+        aria-label="Điều hướng chính"
+        style="font-family: 'Be Vietnam Pro', sans-serif; line-height: 1.4"
+      >
+        <!-- Dashboard -->
+        <button
+          onclick="switchTab('dashboard')"
+          id="nav-dashboard"
+          title="Tổng quan"
+          class="sidebar-item w-full flex items-center justify-start gap-3 px-4 py-2.5 rounded-lg transition-colors duration-200 text-[var(--text-sidebar)] hover:bg-white/5 hover:text-white"
+          style="
+            font-size: 13.5px;
+            line-height: 1.4;
+            font-family: 'Be Vietnam Pro', sans-serif;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            width: 100%;
+            padding: 10px 16px;
+            text-align: left;
+          "
+          aria-current="page"
+        >
+          <div
+            class="sidebar-icon w-5 h-5 flex items-center justify-center text-teal-400"
+            style="width: 18px; height: 18px"
+          >
+            <i class="fa-solid fa-chart-pie" style="font-size: 18px"></i>
+          </div>
+          <span
+            class="sidebar-label text-white font-medium"
+            style="font-size: 13.5px; font-weight: 500"
+            >Tổng quan</span
+          >
+        </button>
+
+        <!-- Áo Dài Menu (Accordion) -->
+        <div class="pt-2">
+          <button
+            onclick="toggleSidebarMenu('menu-aodai', 'icon-aodai')"
+            id="btn-aodai"
+            title="Áo dài"
+            aria-expanded="false"
+            class="sidebar-item w-full flex items-center justify-start gap-3 px-4 py-2.5 rounded-lg transition-colors duration-200 text-[var(--text-sidebar)] hover:bg-white/5 hover:text-white"
+            style="
+              font-size: 13.5px;
+              line-height: 1.4;
+              font-family: 'Be Vietnam Pro', sans-serif;
+              display: flex;
+              flex-direction: row;
+              align-items: center;
+              justify-content: flex-start;
+              gap: 12px;
+              width: 100%;
+              padding: 10px 16px;
+              text-align: left;
+            "
+          >
+            <div
+              class="sidebar-icon w-5 h-5 flex items-center justify-center text-teal-400"
+              style="width: 18px; height: 18px"
+            >
+              <i class="fa-solid fa-shirt" style="font-size: 18px"></i>
+            </div>
+            <span
+              class="sidebar-label flex-1 font-medium truncate text-white"
+              style="font-size: 13.5px; font-weight: 500"
+              >Áo dài</span
+            >
+            <i
+              id="icon-aodai"
+              class="fa-solid fa-chevron-right text-sidebar-muted transition-transform duration-200 ease-out flex-shrink-0"
+              style="font-size: 14px; transition: transform 0.2s ease"
+            ></i>
+          </button>
+          <div
+            id="menu-aodai"
+            class="overflow-hidden transition-all duration-300 ease-out"
+            role="region"
+            aria-label="Menu con Áo dài"
+            style="max-height: 0"
+          >
+            <div class="submenu-container">
+              <button
+                onclick="switchTab('orders-aodai')"
+                id="nav-orders-aodai"
+                class="submenu-item w-full flex items-center justify-start gap-3 px-3 py-2 rounded-lg transition-colors duration-200 text-sm font-medium"
+                style="
+                  font-size: 13.5px;
+                  color: var(--text-submenu);
+                  line-height: 1.4;
+                  font-family: 'Be Vietnam Pro', sans-serif;
+                "
+              >
+                <div
+                  class="submenu-icon w-4 h-4 flex items-center justify-center text-slate-400"
+                  style="width: 18px; height: 18px"
+                >
+                  <i class="fa-solid fa-list" style="font-size: 18px"></i>
+                </div>
+                <span
+                  class="sidebar-label font-medium text-white"
+                  style="font-size: 13.5px; font-weight: 500"
+                  >Danh sách đơn</span
+                >
+              </button>
+              <button
+                onclick="switchTab('form-aodai')"
+                id="nav-form-aodai"
+                class="submenu-item w-full flex items-center justify-start gap-3 px-3 py-2 rounded-lg transition-colors duration-200 text-sm font-medium"
+                style="
+                  font-size: 13.5px;
+                  color: var(--text-submenu);
+                  line-height: 1.4;
+                  font-family: 'Be Vietnam Pro', sans-serif;
+                "
+              >
+                <div
+                  class="submenu-icon w-4 h-4 flex items-center justify-center text-slate-400"
+                  style="width: 18px; height: 18px"
+                >
+                  <i class="fa-solid fa-plus" style="font-size: 18px"></i>
+                </div>
+                <span
+                  class="sidebar-label font-medium text-white"
+                  style="font-size: 13.5px; font-weight: 500"
+                  >Thêm mới</span
+                >
+              </button>
+              <button
+                onclick="switchTab('prices')"
+                id="nav-prices"
+                class="submenu-item w-full flex items-center justify-start gap-3 px-3 py-2 rounded-lg transition-colors duration-200 text-sm font-medium"
+                style="
+                  font-size: 13.5px;
+                  color: var(--text-submenu);
+                  line-height: 1.4;
+                  font-family: 'Be Vietnam Pro', sans-serif;
+                "
+              >
+                <div
+                  class="submenu-icon w-4 h-4 flex items-center justify-center text-slate-400"
+                  style="width: 18px; height: 18px"
+                >
+                  <i class="fa-solid fa-tag" style="font-size: 18px"></i>
+                </div>
+                <span
+                  class="sidebar-label font-medium text-white"
+                  style="font-size: 13.5px; font-weight: 500"
+                  >Bảng giá</span
+                >
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Túi Menu (Accordion) -->
+        <div class="pt-2">
+          <button
+            onclick="toggleSidebarMenu('menu-tui', 'icon-tui')"
+            id="btn-tui"
+            title="Túi"
+            aria-expanded="false"
+            class="sidebar-item w-full flex items-center justify-start gap-3 px-4 py-2.5 rounded-lg transition-colors duration-200 text-[var(--text-sidebar)] hover:bg-white/5 hover:text-white"
+            style="
+              font-size: 13.5px;
+              line-height: 1.4;
+              font-family: 'Be Vietnam Pro', sans-serif;
+              display: flex;
+              flex-direction: row;
+              align-items: center;
+              justify-content: flex-start;
+              gap: 12px;
+              width: 100%;
+              padding: 10px 16px;
+              text-align: left;
+            "
+          >
+            <div
+              class="sidebar-icon w-5 h-5 flex items-center justify-center text-amber-400"
+              style="width: 18px; height: 18px"
+            >
+              <i class="fa-solid fa-bag-shopping" style="font-size: 18px"></i>
+            </div>
+            <span
+              class="sidebar-label flex-1 font-medium truncate text-white"
+              style="font-size: 13.5px; font-weight: 500"
+              >Túi</span
+            >
+            <i
+              id="icon-tui"
+              class="fa-solid fa-chevron-right text-sidebar-muted transition-transform duration-200 ease-out flex-shrink-0"
+              style="font-size: 14px; transition: transform 0.2s ease"
+            ></i>
+          </button>
+          <div
+            id="menu-tui"
+            class="overflow-hidden transition-all duration-300 ease-out"
+            role="region"
+            aria-label="Menu con Túi"
+            style="max-height: 0"
+          >
+            <div class="submenu-container">
+              <button
+                onclick="switchTab('orders-tui')"
+                id="nav-orders-tui"
+                class="submenu-item w-full flex items-center justify-start gap-3 px-3 py-2 rounded-lg transition-colors duration-200 text-sm font-medium"
+                style="
+                  font-size: 13.5px;
+                  color: var(--text-submenu);
+                  line-height: 1.4;
+                  font-family: 'Be Vietnam Pro', sans-serif;
+                "
+              >
+                <div
+                  class="submenu-icon w-4 h-4 flex items-center justify-center text-slate-400"
+                  style="width: 18px; height: 18px"
+                >
+                  <i class="fa-solid fa-list" style="font-size: 18px"></i>
+                </div>
+                <span
+                  class="sidebar-label font-medium text-white"
+                  style="font-size: 13.5px; font-weight: 500"
+                  >Danh sách đơn</span
+                >
+              </button>
+              <button
+                onclick="switchTab('form-tui')"
+                id="nav-form-tui"
+                class="submenu-item w-full flex items-center justify-start gap-3 px-3 py-2 rounded-lg transition-colors duration-200 text-sm font-medium"
+                style="
+                  font-size: 13.5px;
+                  color: var(--text-submenu);
+                  line-height: 1.4;
+                  font-family: 'Be Vietnam Pro', sans-serif;
+                "
+              >
+                <div
+                  class="submenu-icon w-4 h-4 flex items-center justify-center text-slate-400"
+                  style="width: 18px; height: 18px"
+                >
+                  <i class="fa-solid fa-plus" style="font-size: 18px"></i>
+                </div>
+                <span
+                  class="sidebar-label font-medium text-white"
+                  style="font-size: 13.5px; font-weight: 500"
+                  >Thêm mới</span
+                >
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- ZONE 3: FOOTER - Google Sheets Sync (Fixed bottom) -->
+      <div class="flex-shrink-0 p-3 border-t border-white/10">
+        <button
+          onclick="retryPendingSync()"
+          title="Đồng bộ dữ liệu Google Sheets"
+          class="sync-card w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 cursor-pointer"
+          style="
+            background-color: var(--bg-sync-card);
+            border: 1px solid var(--border-sync-card);
+            border-radius: 10px;
+            padding: 10px 12px;
+          "
+          onmouseover="
+            this.style.borderColor = 'var(--border-sync-hover)';
+            this.style.backgroundColor = 'var(--bg-sync-hover)';
+          "
+          onmouseout="
+            this.style.borderColor = 'var(--border-sync-card)';
+            this.style.backgroundColor = 'var(--bg-sync-card)';
+          "
+        >
+          <div class="sync-card-icon">
+            <i class="fa-solid fa-cloud-arrow-up text-white text-sm" style="font-size: 14px"></i>
+          </div>
+          <div class="flex-1 min-w-0 text-left" id="sidebar-sync-text">
+            <p class="sync-card-title">Đồng bộ dữ liệu</p>
+            <div class="sync-card-subtitle flex items-center gap-2">
+              <span class="sync-status-dot"></span>
+              <p
+                class="text-[var(--text-sidebar-muted)] text-xs"
+                style="font-size: 12px; color: #8fa1b3"
+              >
+                Google Sheets
+              </p>
+            </div>
+          </div>
+          <span
+            id="sync-badge-count-sidebar"
+            class="hidden px-2 py-1 text-xs font-bold rounded-full bg-amber-500 text-white"
+            style="font-size: 11px"
+            >0</span
+          >
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 flex flex-col min-w-0 lg:ml-0" id="main-content">
+      <!-- TOP NAVBAR -->
+      <header
+        class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-navbar flex-shrink-0"
+        role="banner"
+        style="height: 64px"
+      >
+        <div class="h-16 flex items-center justify-between px-4 lg:px-6">
+          <!-- Left: Menu toggle + Page Title -->
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              onclick="toggleSidebar()"
+              aria-label="Mở menu"
+              aria-controls="sidebar"
+              class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition-colors"
+            >
+              <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+            <!-- Nút thu gọn / mở rộng menu (desktop) -->
+            <button
+              type="button"
+              onclick="toggleSidebarCollapse()"
+              id="btn-sidebar-collapse"
+              aria-label="Thu gọn menu"
+              class="hidden lg:inline-flex p-2 rounded-lg text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition-colors"
+            >
+              <i id="icon-sidebar-collapse" class="fa-solid fa-outdent text-lg"></i>
+            </button>
+            <h2
+              id="page-title"
+              class="text-text-primary font-semibold text-lg whitespace-nowrap truncate max-w-[300px] lg:max-w-[400px]"
+              style="font-size: 18px; font-weight: 600; color: #1e293b"
+            >
+              Tổng quan
+            </h2>
+          </div>
+
+          <!-- Right: User Menu only -->
+          <div class="flex items-center justify-end">
+            <div class="relative" style="position: relative">
+              <button
+                type="button"
+                onclick="toggleDropdown('user-dropdown')"
+                aria-expanded="false"
+                aria-label="Menu người dùng"
+                class="flex items-center gap-2.5 p-1.5 pr-3 rounded-full hover:bg-slate-100 active:bg-slate-200 transition-colors"
+              >
+                <div
+                  class="w-9 h-9 rounded-full bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center flex-shrink-0 shadow-sm"
+                >
+                  <i class="fa-solid fa-user text-white text-lg"></i>
+                </div>
+                <div class="hidden sm:block text-left">
+                  <p
+                    id="user-display-name"
+                    class="font-medium text-sm text-text-primary truncate max-w-[120px]"
+                  >
+                    Admin Chánh Tâm
+                  </p>
+                  <p class="text-xs text-slate-500 truncate">Quản trị viên</p>
+                </div>
+              </button>
+              <div
+                id="user-dropdown"
+                class="dropdown-menu hidden"
+                role="menu"
+                style="
+                  position: absolute;
+                  top: calc(100% + 8px);
+                  right: 0;
+                  width: 220px;
+                  z-index: 1000;
+                  background-color: #ffffff;
+                  border-radius: 8px;
+                  border: 1px solid #e5e7eb;
+                  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+                  padding: 6px 0;
+                "
+              >
+                <div class="px-3 py-3 border-b border-slate-100">
+                  <div class="flex items-center gap-3">
+                    <div
+                      class="w-10 h-10 rounded-full bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center flex-shrink-0"
+                    >
+                      <i class="fa-solid fa-user text-white text-xl"></i>
+                    </div>
+                    <div>
+                      <p id="user-dropdown-name" class="font-semibold text-sm text-text-primary">
+                        Admin Chánh Tâm
+                      </p>
+                      <p id="user-dropdown-sub" class="text-xs text-slate-500">admin@chanhtam.vn</p>
+                    </div>
+                  </div>
+                </div>
+                <button
+                  class="dropdown-item w-full py-2.5"
+                  role="menuitem"
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: flex-start;
+                    gap: 10px;
+                    padding: 10px 16px;
+                    text-align: left;
+                    font-size: 14px;
+                  "
+                >
+                  <i class="fa-solid fa-user w-5 text-center"></i>
+                  <span>Hồ sơ cá nhân</span>
+                </button>
+                <button
+                  class="dropdown-item w-full py-2.5"
+                  role="menuitem"
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: flex-start;
+                    gap: 10px;
+                    padding: 10px 16px;
+                    text-align: left;
+                    font-size: 14px;
+                  "
+                >
+                  <i class="fa-solid fa-cog w-5 text-center"></i>
+                  <span>Cài đặt</span>
+                </button>
+                <button
+                  class="dropdown-item w-full py-2.5"
+                  role="menuitem"
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: flex-start;
+                    gap: 10px;
+                    padding: 10px 16px;
+                    text-align: left;
+                    font-size: 14px;
+                  "
+                >
+                  <i class="fa-solid fa-shield-halved w-5 text-center"></i>
+                  <span>Quyền & bảo mật</span>
+                </button>
+                <hr class="my-1 border-slate-100" />
+                <button
+                  class="dropdown-item w-full py-2.5 text-rose-500 logout"
+                  role="menuitem"
+                  onclick="logout()"
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: flex-start;
+                    gap: 10px;
+                    padding: 10px 16px;
+                    text-align: left;
+                    font-size: 14px;
+                    color: #e83e8c;
+                    background-color: transparent;
+                  "
+                >
+                  <i class="fa-solid fa-right-from-bracket w-5 text-center"></i>
+                  <span>Đăng xuất</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- PAGE CONTENT -->
+      <div class="flex-1 overflow-y-auto p-4 lg:p-6" id="page-content">
+        <!-- BOOT OVERLAY -->
+        <div
+          id="boot-overlay"
+          class="fixed inset-0 z-[70] bg-main-bg flex flex-col items-center justify-center gap-4 transition-opacity duration-300"
+        >
+          <div class="text-2xl font-bold text-text-primary">Chánh Tâm</div>
+          <div
+            class="loader"
+            style="--size: 1.5px"
+            aria-label="Đang tải dữ liệu"
+            role="status"
+          ></div>
+          <div class="text-sm text-slate-500">Đang tải dữ liệu...</div>
+        </div>
+
+        <!-- VIEW: DASHBOARD -->
+        <div
+          id="view-dashboard"
+          class="fade-in hidden"
+          role="region"
+          aria-label="Bảng điều khiển tổng quan"
+          style="background: #f4f5fa; padding: 24px 28px"
+        >
+          <!-- Welcome Header -->
+          <div class="mb-6 slide-up">
+            <h1 class="text-2xl lg:text-3xl font-bold text-text-primary">
+              Chào mừng quay lại, <span class="text-teal-600">Admin</span>
+            </h1>
+            <p class="text-text-secondary mt-1">Tổng quan hiệu suất xưởng may Chánh Tâm hôm nay</p>
+          </div>
+
+          <!-- KPI Row - Modern Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[18px] mb-6" id="kpi-row">
+            <!-- KPI 1: Tổng đơn Áo Dài -->
+            <div
+              class="card kpi-card slide-up"
+              style="
+                animation-delay: 0ms;
+                background: #ffffff;
+                border-radius: 10px;
+                padding: 20px 24px;
+                border: 1px solid #edf2f7;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+              "
+            >
+              <div class="flex items-start justify-between">
+                <div>
+                  <p
+                    class="text-text-secondary text-sm font-medium mb-1"
+                    style="font-size: 13px; font-weight: 500; color: #64748b; margin-bottom: 8px"
+                  >
+                    Tổng đơn Áo Dài
+                  </p>
+                  <p
+                    class="text-3xl font-bold text-text-primary tabular-nums"
+                    id="stat-ad-total"
+                    style="font-size: 24px; font-weight: 700; color: #1e293b; line-height: 1.2"
+                  >
+                    0
+                  </p>
+                  <div
+                    class="flex items-center gap-1 mt-2"
+                    style="font-size: 12px; color: #94a3b8; margin-top: 8px"
+                  >
+                    <i class="fa-solid fa-arrow-up-right text-teal-500 text-xs"></i>
+                    <span class="text-xs font-medium text-teal-500" id="stat-ad-total-trend"
+                      >0%</span
+                    >
+                    <span class="text-xs text-slate-400">so với tháng trước</span>
+                  </div>
+                </div>
+                <div
+                  class="icon-wrapper w-11 h-11 rounded-xl bg-teal-50 flex items-center justify-center"
+                  style="width: 44px; height: 44px; border-radius: 10px; background: #e6f8f8"
+                >
+                  <i
+                    class="fa-solid fa-receipt text-white text-xl"
+                    style="color: #00b5b8; font-size: 20px"
+                  ></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- KPI 2: Hoàn tất -->
+            <div
+              class="card kpi-card slide-up"
+              style="
+                animation-delay: 50ms;
+                background: #ffffff;
+                border-radius: 10px;
+                padding: 20px 24px;
+                border: 1px solid #edf2f7;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+              "
+            >
+              <div class="flex items-start justify-between">
+                <div>
+                  <p
+                    class="text-text-secondary text-sm font-medium mb-1"
+                    style="font-size: 13px; font-weight: 500; color: #64748b; margin-bottom: 8px"
+                  >
+                    Đơn hoàn tất
+                  </p>
+                  <p
+                    class="text-3xl font-bold text-text-primary tabular-nums"
+                    id="stat-ad-completed"
+                    style="font-size: 24px; font-weight: 700; color: #1e293b; line-height: 1.2"
+                  >
+                    0
+                  </p>
+                  <div
+                    class="flex items-center gap-1 mt-2"
+                    style="font-size: 12px; color: #94a3b8; margin-top: 8px"
+                  >
+                    <i class="fa-solid fa-arrow-up-right text-emerald-500 text-xs"></i>
+                    <span class="text-xs font-medium text-emerald-500" id="stat-ad-completed-trend"
+                      >0%</span
+                    >
+                    <span class="text-xs text-slate-400">so với tháng trước</span>
+                  </div>
+                </div>
+                <div
+                  class="icon-wrapper w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center"
+                  style="width: 44px; height: 44px; border-radius: 10px; background: #e6f9f0"
+                >
+                  <i
+                    class="fa-solid fa-circle-check text-white text-xl"
+                    style="color: #10b981; font-size: 20px"
+                  ></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- KPI 3: Đã thu -->
+            <div
+              class="card kpi-card slide-up"
+              style="
+                animation-delay: 100ms;
+                background: #ffffff;
+                border-radius: 10px;
+                padding: 20px 24px;
+                border: 1px solid #edf2f7;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+              "
+            >
+              <div class="flex items-start justify-between">
+                <div>
+                  <p
+                    class="text-text-secondary text-sm font-medium mb-1"
+                    style="font-size: 13px; font-weight: 500; color: #64748b; margin-bottom: 8px"
+                  >
+                    Đã thu (Áo Dài)
+                  </p>
+                  <p
+                    class="text-3xl font-bold text-text-primary tabular-nums truncate"
+                    id="stat-ad-collected"
+                    style="font-size: 24px; font-weight: 700; color: #1e293b; line-height: 1.2"
+                  >
+                    0 đ
+                  </p>
+                  <div
+                    class="flex items-center gap-1 mt-2"
+                    style="font-size: 12px; color: #94a3b8; margin-top: 8px"
+                  >
+                    <i class="fa-solid fa-arrow-up-right text-teal-500 text-xs"></i>
+                    <span class="text-xs font-medium text-teal-500" id="stat-ad-collected-trend"
+                      >0%</span
+                    >
+                    <span class="text-xs text-slate-400">so với tháng trước</span>
+                  </div>
+                </div>
+                <div
+                  class="icon-wrapper w-11 h-11 rounded-xl bg-teal-50 flex items-center justify-center"
+                  style="width: 44px; height: 44px; border-radius: 10px; background: #e6f8f8"
+                >
+                  <i
+                    class="fa-solid fa-money-bill-wave text-white text-xl"
+                    style="color: #00b5b8; font-size: 20px"
+                  ></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- KPI 4: Còn nợ -->
+            <div
+              class="card kpi-card slide-up"
+              style="
+                animation-delay: 150ms;
+                background: #ffffff;
+                border-radius: 10px;
+                padding: 20px 24px;
+                border: 1px solid #edf2f7;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+              "
+            >
+              <div class="flex items-start justify-between">
+                <div>
+                  <p
+                    class="text-text-secondary text-sm font-medium mb-1"
+                    style="font-size: 13px; font-weight: 500; color: #64748b; margin-bottom: 8px"
+                  >
+                    Còn nợ (Áo Dài)
+                  </p>
+                  <p
+                    class="text-3xl font-bold text-rose-500 tabular-nums truncate"
+                    id="stat-ad-remaining"
+                    style="font-size: 24px; font-weight: 700; color: #e83e8c; line-height: 1.2"
+                  >
+                    0 đ
+                  </p>
+                  <div
+                    class="flex items-center gap-1 mt-2"
+                    style="font-size: 12px; color: #94a3b8; margin-top: 8px"
+                  >
+                    <i class="fa-solid fa-arrow-down-right text-rose-500 text-xs"></i>
+                    <span class="text-xs font-medium text-rose-500" id="stat-ad-remaining-trend"
+                      >0%</span
+                    >
+                    <span class="text-xs text-slate-400">so với tháng trước</span>
+                  </div>
+                </div>
+                <div
+                  class="icon-wrapper w-11 h-11 rounded-xl bg-rose-50 flex items-center justify-center"
+                  style="width: 44px; height: 44px; border-radius: 10px; background: #fce8f0"
+                >
+                  <i
+                    class="fa-solid fa-triangle-exclamation text-white text-xl"
+                    style="color: #e83e8c; font-size: 20px"
+                  ></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Row 2: Túi -->
+          <div
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[18px] mb-6"
+            id="kpi-row-bag"
+          >
+            <div
+              class="card kpi-card slide-up"
+              style="
+                animation-delay: 0ms;
+                background: #ffffff;
+                border-radius: 10px;
+                padding: 20px 24px;
+                border: 1px solid #edf2f7;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+              "
+            >
+              <div class="flex items-start justify-between">
+                <div>
+                  <p
+                    class="text-text-secondary text-sm font-medium mb-1"
+                    style="font-size: 13px; font-weight: 500; color: #64748b; margin-bottom: 8px"
+                  >
+                    Tổng túi đặt
+                  </p>
+                  <p
+                    class="text-3xl font-bold text-text-primary tabular-nums"
+                    id="stat-bag-total"
+                    style="font-size: 24px; font-weight: 700; color: #1e293b; line-height: 1.2"
+                  >
+                    0
+                  </p>
+                </div>
+                <div
+                  class="icon-wrapper w-11 h-11 rounded-xl bg-amber-50 flex items-center justify-center"
+                  style="width: 44px; height: 44px; border-radius: 10px; background: #fff4e5"
+                >
+                  <i
+                    class="fa-solid fa-bag-shopping text-white text-xl"
+                    style="color: #f59e0b; font-size: 20px"
+                  ></i>
+                </div>
+              </div>
+            </div>
+            <div
+              class="card kpi-card slide-up"
+              style="
+                animation-delay: 50ms;
+                background: #ffffff;
+                border-radius: 10px;
+                padding: 20px 24px;
+                border: 1px solid #edf2f7;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+              "
+            >
+              <div class="flex items-start justify-between">
+                <div>
+                  <p
+                    class="text-text-secondary text-sm font-medium mb-1"
+                    style="font-size: 13px; font-weight: 500; color: #64748b; margin-bottom: 8px"
+                  >
+                    Đã giao
+                  </p>
+                  <p
+                    class="text-3xl font-bold text-emerald-500 tabular-nums"
+                    id="stat-bag-delivered"
+                    style="font-size: 24px; font-weight: 700; color: #10b981; line-height: 1.2"
+                  >
+                    0
+                  </p>
+                </div>
+                <div
+                  class="icon-wrapper w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center"
+                  style="width: 44px; height: 44px; border-radius: 10px; background: #e6f9f0"
+                >
+                  <i
+                    class="fa-solid fa-truck-fast text-white text-xl"
+                    style="color: #10b981; font-size: 20px"
+                  ></i>
+                </div>
+              </div>
+            </div>
+            <div
+              class="card kpi-card slide-up"
+              style="
+                animation-delay: 100ms;
+                background: #ffffff;
+                border-radius: 10px;
+                padding: 20px 24px;
+                border: 1px solid #edf2f7;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+              "
+            >
+              <div class="flex items-start justify-between">
+                <div>
+                  <p
+                    class="text-text-secondary text-sm font-medium mb-1"
+                    style="font-size: 13px; font-weight: 500; color: #64748b; margin-bottom: 8px"
+                  >
+                    Đã thu (Túi)
+                  </p>
+                  <p
+                    class="text-3xl font-bold text-text-primary tabular-nums truncate"
+                    id="stat-bag-collected"
+                    style="font-size: 24px; font-weight: 700; color: #1e293b; line-height: 1.2"
+                  >
+                    0 đ
+                  </p>
+                </div>
+                <div
+                  class="icon-wrapper w-11 h-11 rounded-xl bg-teal-50 flex items-center justify-center"
+                  style="width: 44px; height: 44px; border-radius: 10px; background: #e6f8f8"
+                >
+                  <i
+                    class="fa-solid fa-money-bill-wave text-white text-xl"
+                    style="color: #00b5b8; font-size: 20px"
+                  ></i>
+                </div>
+              </div>
+            </div>
+            <div
+              class="card kpi-card slide-up"
+              style="
+                animation-delay: 150ms;
+                background: #ffffff;
+                border-radius: 10px;
+                padding: 20px 24px;
+                border: 1px solid #edf2f7;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+              "
+            >
+              <div class="flex items-start justify-between">
+                <div>
+                  <p
+                    class="text-text-secondary text-sm font-medium mb-1"
+                    style="font-size: 13px; font-weight: 500; color: #64748b; margin-bottom: 8px"
+                  >
+                    Còn nợ (Túi)
+                  </p>
+                  <p
+                    class="text-3xl font-bold text-rose-500 tabular-nums truncate"
+                    id="stat-bag-remaining"
+                    style="font-size: 24px; font-weight: 700; color: #e83e8c; line-height: 1.2"
+                  >
+                    0 đ
+                  </p>
+                </div>
+                <div
+                  class="icon-wrapper w-11 h-11 rounded-xl bg-rose-50 flex items-center justify-center"
+                  style="width: 44px; height: 44px; border-radius: 10px; background: #fce8f0"
+                >
+                  <i
+                    class="fa-solid fa-triangle-exclamation text-white text-xl"
+                    style="color: #e83e8c; font-size: 20px"
+                  ></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts & Progress Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-[20px] mb-6">
+            <!-- Gender Ratio + Status Progress -->
+            <div
+              class="card"
+              style="
+                background: #ffffff;
+                border-radius: 10px;
+                padding: 20px 24px;
+                border: 1px solid #edf2f7;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+              "
+            >
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-[20px]">
+                <!-- Gender Ratio -->
+                <div class="lg:pr-6 lg:border-r lg:border-slate-200">
+                  <div class="flex items-center justify-between mb-4">
+                    <h3
+                      class="text-text-secondary text-xs font-semibold uppercase tracking-wider"
+                      style="
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: #64748b;
+                        text-transform: uppercase;
+                        letter-spacing: 0.05em;
+                      "
+                    >
+                      Tỉ lệ giới tính
+                    </h3>
+                    <div
+                      class="w-6 h-6 rounded-full bg-gradient-to-br from-rose-400 to-rose-500 flex items-center justify-center"
+                    >
+                      <i class="fa-solid fa-venus-mars text-white text-xs"></i>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div class="text-center p-4 bg-rose-50 rounded-xl">
+                      <div
+                        class="w-10 h-10 mx-auto mb-2 bg-gradient-to-br from-rose-400 to-rose-500 rounded-full flex items-center justify-center"
+                      >
+                        <i class="fa-solid fa-venus text-white text-lg"></i>
+                      </div>
+                      <p
+                        class="text-xs text-slate-500 font-medium"
+                        style="font-size: 12px; font-weight: 500; color: #94a3b8"
+                      >
+                        NỮ
+                      </p>
+                      <p
+                        class="text-2xl font-bold text-rose-500 tabular-nums"
+                        id="stat-female"
+                        style="font-size: 20px; font-weight: 700; color: #e83e8c"
+                      >
+                        0
+                      </p>
+                    </div>
+                    <div class="text-center p-4 bg-teal-50 rounded-xl">
+                      <div
+                        class="w-10 h-10 mx-auto mb-2 bg-gradient-to-br from-teal-400 to-teal-500 rounded-full flex items-center justify-center"
+                      >
+                        <i class="fa-solid fa-mars text-white text-lg"></i>
+                      </div>
+                      <p
+                        class="text-xs text-slate-500 font-medium"
+                        style="font-size: 12px; font-weight: 500; color: #94a3b8"
+                      >
+                        NAM
+                      </p>
+                      <p
+                        class="text-2xl font-bold text-teal-500 tabular-nums"
+                        id="stat-male"
+                        style="font-size: 20px; font-weight: 700; color: #00b5b8"
+                      >
+                        0
+                      </p>
+                    </div>
+                  </div>
+                  <div class="h-3 rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      id="gender-female-bar"
+                      class="h-full bg-gradient-to-r from-rose-400 to-rose-500 rounded-full transition-all duration-700 ease-out"
+                      style="width: 50%"
+                    ></div>
+                  </div>
+                  <div
+                    class="flex justify-between text-xs text-slate-400 mt-2"
+                    style="font-size: 12px; color: #94a3b8"
+                  >
+                    <span id="gender-female-pct">0%</span>
+                    <span id="gender-male-pct">100%</span>
+                  </div>
+                </div>
+
+                <!-- Status Progress -->
+                <div>
+                  <div class="flex items-center justify-between mb-4">
+                    <h3
+                      class="text-text-secondary text-xs font-semibold uppercase tracking-wider"
+                      style="
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: #64748b;
+                        text-transform: uppercase;
+                        letter-spacing: 0.05em;
+                      "
+                    >
+                      Tiến độ đơn Áo Dài
+                    </h3>
+                    <div
+                      class="w-6 h-6 rounded-full bg-gradient-to-br from-teal-400 to-teal-500 flex items-center justify-center"
+                    >
+                      <i class="fa-solid fa-chart-line text-white text-xs"></i>
+                    </div>
+                  </div>
+                  <div id="status-progress" class="space-y-3">
+                    <!-- Rendered by JS -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Revenue Yearly - Modern Card -->
+            <div
+              class="card"
+              style="
+                background: #ffffff;
+                border-radius: 10px;
+                padding: 20px 24px;
+                border: 1px solid #edf2f7;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+                min-height: 280px;
+              "
+            >
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center"
+                  >
+                    <i class="fa-solid fa-chart-bar text-white text-lg"></i>
+                  </div>
+                  <div>
+                    <h3
+                      class="text-text-primary font-semibold text-base"
+                      style="font-size: 16px; font-weight: 600; color: #1e293b"
+                    >
+                      Doanh thu theo năm
+                    </h3>
+                    <p class="text-xs text-slate-400" style="font-size: 12px; color: #94a3b8">
+                      Theo dõi xu hướng kinh doanh
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <i class="fa-solid fa-filter text-slate-400 text-sm"></i>
+                  <select
+                    id="revenue-year-filter"
+                    class="select input-sm w-auto"
+                    aria-label="Lọc theo năm"
+                  >
+                    <option value="ALL">Tất cả năm</option>
+                  </select>
+                </div>
+              </div>
+              <div id="yearly-stats-container" class="space-y-4" style="min-height: 240px">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-[20px] mb-6">
+            <!-- Color Stats - Modern -->
+            <div
+              class="card"
+              style="
+                background: #ffffff;
+                border-radius: 10px;
+                padding: 20px 24px;
+                border: 1px solid #edf2f7;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+                min-height: 260px;
+              "
+            >
+              <div class="flex flex-col sm:flex-row justify-between sm:items-end gap-3 mb-4">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center"
+                  >
+                    <i class="fa-solid fa-palette text-white text-lg"></i>
+                  </div>
+                  <div>
+                    <h3
+                      class="text-text-secondary text-xs font-semibold uppercase tracking-wider"
+                      style="
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: #64748b;
+                        text-transform: uppercase;
+                        letter-spacing: 0.05em;
+                      "
+                    >
+                      Thống kê màu
+                    </h3>
+                    <p class="text-xs text-slate-400" style="font-size: 12px; color: #94a3b8">
+                      Áo Dài theo năm/tháng
+                    </p>
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <select
+                    id="color-stat-year"
+                    class="select input-sm w-auto"
+                    aria-label="Lọc theo năm"
+                  >
+                    <option value="ALL">Tất cả năm</option>
+                  </select>
+                  <select
+                    id="color-stat-month"
+                    class="select input-sm w-auto"
+                    aria-label="Lọc theo tháng"
+                  >
+                    <option value="ALL">Tất cả tháng</option>
+                    <option value="1">Tháng 1</option>
+                    <option value="2">Tháng 2</option>
+                    <option value="3">Tháng 3</option>
+                    <option value="4">Tháng 4</option>
+                    <option value="5">Tháng 5</option>
+                    <option value="6">Tháng 6</option>
+                    <option value="7">Tháng 7</option>
+                    <option value="8">Tháng 8</option>
+                    <option value="9">Tháng 9</option>
+                    <option value="10">Tháng 10</option>
+                    <option value="11">Tháng 11</option>
+                    <option value="12">Tháng 12</option>
+                  </select>
+                </div>
+              </div>
+              <div id="color-stats-container" class="space-y-3" style="min-height: 200px">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Cancelled Orders - Modern -->
+            <div
+              class="card"
+              style="
+                background: #ffffff;
+                border-radius: 10px;
+                padding: 20px 24px;
+                border: 1px solid #edf2f7;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+                min-height: 260px;
+              "
+            >
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-400 to-rose-500 flex items-center justify-center"
+                  >
+                    <i class="fa-solid fa-xmark text-white text-lg"></i>
+                  </div>
+                  <div>
+                    <h3
+                      class="text-text-secondary text-xs font-semibold uppercase tracking-wider"
+                      style="
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: #64748b;
+                        text-transform: uppercase;
+                        letter-spacing: 0.05em;
+                      "
+                    >
+                      Đơn bị hủy
+                    </h3>
+                    <p class="text-xs text-slate-400" style="font-size: 12px; color: #94a3b8">
+                      Áo dài & túi đã hủy
+                    </p>
+                  </div>
+                </div>
+                <span
+                  id="cancelled-orders-count"
+                  class="text-sm font-semibold text-rose-600 tabular-nums"
+                  style="font-size: 13px; font-weight: 600; color: #e83e8c"
+                  >0 đơn</span
+                >
+              </div>
+              <div id="cancelled-orders-container" class="space-y-1" style="min-height: 200px">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: ORDERS -->
+        <div id="view-orders" class="fade-in hidden" role="region" aria-label="Danh sách đơn hàng">
+          <!-- Filters Card - Modern Design -->
+          <div
+            class="card p-4 mb-4 slide-up"
+            style="
+              background: #ffffff;
+              border-radius: 10px;
+              border: 1px solid #edf2f7;
+              padding: 16px 20px;
+            "
+          >
+            <div class="space-y-4">
+              <!-- Search Row -->
+              <div class="relative">
+                <i
+                  class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"
+                  style="
+                    position: absolute;
+                    left: 12px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    pointer-events: none;
+                    color: #94a3b8;
+                    font-size: 13px;
+                  "
+                ></i>
+                <input
+                  type="search"
+                  id="search-input"
+                  placeholder="Tìm tên khách hàng, SĐT..."
+                  aria-label="Tìm kiếm đơn hàng"
+                  class="input w-full pl-10 pr-10"
+                  style="
+                    background: #f8fafc;
+                    border: 1px solid #e2e8f0;
+                    border-radius: 8px;
+                    height: 36px;
+                    font-size: 13px;
+                    padding: 0 14px;
+                    padding-left: 34px;
+                  "
+                />
+                <button
+                  type="button"
+                  id="search-clear"
+                  onclick="clearSearchInput()"
+                  aria-label="Xóa từ khóa"
+                  class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                >
+                  <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+              </div>
+
+              <!-- Filters Row - mỗi cụm label + ô lọc là 1 khối nguyên vẹn (filter-field), label không bao giờ tách khỏi ô của nó -->
+              <div class="filter-row" style="margin-top: 12px">
+                <div class="filter-field">
+                  <label for="year-filter">Năm</label>
+                  <select
+                    id="year-filter"
+                    class="select"
+                    aria-label="Lọc theo năm"
+                    style="
+                      height: 30px;
+                      font-size: 12px;
+                      padding: 0 24px 0 9px;
+                      background-position: right 7px center;
+                      background-size: 12px;
+                    "
+                  >
+                    <option value="ALL">Tất cả năm</option>
+                    <option value="2026">2026</option>
+                    <option value="2025">2025</option>
+                    <option value="2024">2024</option>
+                  </select>
+                </div>
+                <div class="filter-field">
+                  <label for="status-filter">Trạng thái</label>
+                  <select
+                    id="status-filter"
+                    class="select"
+                    aria-label="Lọc theo trạng thái"
+                    style="
+                      height: 30px;
+                      font-size: 12px;
+                      padding: 0 24px 0 9px;
+                      background-position: right 7px center;
+                      background-size: 12px;
+                    "
+                  >
+                    <option value="ALL">Tất cả trạng thái</option>
+                    <option value="INCOMPLETE">Đang thực hiện</option>
+                    <option value="MỚI">Mới</option>
+                    <option value="ĐANG XỬ LÝ">Đang xử lý</option>
+                    <option value="HOÀN TẤT">Hoàn tất</option>
+                    <option value="HỦY">Hủy</option>
+                  </select>
+                </div>
+                <div class="filter-field">
+                  <label for="payment-filter">Thanh toán</label>
+                  <select
+                    id="payment-filter"
+                    class="select"
+                    aria-label="Lọc theo thanh toán"
+                    style="
+                      height: 30px;
+                      font-size: 12px;
+                      padding: 0 24px 0 9px;
+                      background-position: right 7px center;
+                      background-size: 12px;
+                    "
+                  >
+                    <option value="ALL">Mọi thanh toán</option>
+                    <option value="UNPAID">Chưa thanh toán</option>
+                    <option value="PARTIAL">Một phần</option>
+                    <option value="OWED">Chưa thu đủ</option>
+                    <option value="PAID">Đã đủ</option>
+                  </select>
+                </div>
+
+                <!-- Color Chips - Pill style buttons (cả cụm ẩn ở danh sách Túi) -->
+                <div class="filter-field" id="color-chips">
+                  <span
+                    style="font-size: 11px; font-weight: 500; color: #64748b; white-space: nowrap"
+                    >Màu</span
+                  >
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      id="chip-CAM"
+                      onclick="toggleColorChip('CAM')"
+                      class="badge bg-white border border-slate-200 text-text-secondary hover:border-teal-300 hover:text-teal-500 transition-colors whitespace-nowrap flex-shrink-0 flex items-center gap-1.5"
+                      style="
+                        height: 26px;
+                        border-radius: 999px;
+                        border: 1px solid #e2e8f0;
+                        padding: 0 9px;
+                        font-size: 11px;
+                      "
+                    >
+                      <span
+                        class="rounded-full bg-orange-500 flex-shrink-0"
+                        style="width: 8px; height: 8px"
+                      ></span>
+                      Cam
+                    </button>
+                    <button
+                      type="button"
+                      id="chip-LAM"
+                      onclick="toggleColorChip('LAM')"
+                      class="badge bg-white border border-slate-200 text-text-secondary hover:border-teal-300 hover:text-teal-500 transition-colors whitespace-nowrap flex-shrink-0 flex items-center gap-1.5"
+                      style="
+                        height: 26px;
+                        border-radius: 999px;
+                        border: 1px solid #e2e8f0;
+                        padding: 0 9px;
+                        font-size: 11px;
+                      "
+                    >
+                      <span
+                        class="rounded-full bg-teal-500 flex-shrink-0"
+                        style="width: 8px; height: 8px"
+                      ></span>
+                      Lam
+                    </button>
+                    <button
+                      type="button"
+                      id="chip-VANG"
+                      onclick="toggleColorChip('VÀNG')"
+                      class="badge bg-white border border-slate-200 text-text-secondary hover:border-teal-300 hover:text-teal-500 transition-colors whitespace-nowrap flex-shrink-0 flex items-center gap-1.5"
+                      style="
+                        height: 26px;
+                        border-radius: 999px;
+                        border: 1px solid #e2e8f0;
+                        padding: 0 9px;
+                        font-size: 11px;
+                      "
+                    >
+                      <span
+                        class="rounded-full bg-amber-500 flex-shrink-0"
+                        style="width: 8px; height: 8px"
+                      ></span>
+                      Vàng
+                    </button>
+                  </div>
+                </div>
+
+                <div class="filter-field">
+                  <label for="group-filter">Nhóm</label>
+                  <select
+                    id="group-filter"
+                    class="select"
+                    aria-label="Lọc theo nhóm"
+                    style="
+                      height: 30px;
+                      font-size: 12px;
+                      padding: 0 24px 0 9px;
+                      background-position: right 7px center;
+                      background-size: 12px;
+                      min-width: 110px;
+                    "
+                  >
+                    <option value="ALL">Tất cả nhóm</option>
+                    <option value="CHÁNH TÂM NHỎ">Chánh Tâm Nhỏ</option>
+                    <option value="TÂM AN">Tâm An</option>
+                    <option value="THÍCH YÊU THƯƠNG">Thích Yêu Thương</option>
+                    <option value="NẮNG YÊU THƯƠNG">Nắng Yêu Thương</option>
+                    <option value="HÍT THỞ MỈM CƯỜI">Hít Thở Mỉm Cười</option>
+                    <option value="TƯƠNG SINH">Tương Sinh</option>
+                    <option value="KHÁC">Khác</option>
+                  </select>
+                </div>
+                <button
+                  onclick="resetFilters()"
+                  class="btn-secondary whitespace-nowrap flex items-center justify-center gap-1.5 ml-auto flex-shrink-0"
+                  style="height: 30px; border-radius: 8px; padding: 0 10px; font-size: 12px"
+                >
+                  <i class="fa-solid fa-rotate-right text-xs"></i> <span>Làm mới</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary Bar - single line -->
+          <div id="orders-summary" class="hidden card p-3 mb-4 slide-up border-l-4 border-teal-500">
+            <div class="flex flex-wrap items-center gap-x-2 sm:gap-x-4 gap-y-1 text-xs sm:text-sm">
+              <div class="font-semibold text-text-primary whitespace-nowrap">
+                <span id="summary-count" class="tabular-nums">0</span> đơn
+              </div>
+              <div class="text-text-secondary whitespace-nowrap">
+                Tổng
+                <span id="summary-total" class="font-bold text-text-primary tabular-nums">0 đ</span>
+              </div>
+              <div class="text-text-secondary whitespace-nowrap">
+                Đã thu
+                <span id="summary-paid" class="font-bold text-teal-500 tabular-nums">0 đ</span>
+              </div>
+              <div class="sm:ml-auto text-text-secondary whitespace-nowrap">
+                Còn nợ
+                <span id="summary-debt" class="font-bold text-rose-500 tabular-nums">0 đ</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pagination Top -->
+          <div
+            id="pagination-controls-top"
+            class="flex justify-center items-center gap-1.5 mb-4 hidden lg:flex"
+          ></div>
+
+          <!-- Empty State -->
+          <div id="empty-state" class="hidden card p-8 text-center slide-up">
+            <div
+              class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4"
+            >
+              <i class="fa-regular fa-folder-open text-2xl text-slate-400"></i>
+            </div>
+            <h3 class="font-semibold text-text-primary mb-1">Không có đơn hàng nào</h3>
+            <p class="text-sm text-text-secondary mb-4">Thử thay đổi bộ lọc, hoặc tạo đơn mới.</p>
+            <button onclick="switchTab('form-' + currentListType)" class="btn-primary">
+              <i class="fa-solid fa-plus text-xs"></i> Thêm đơn mới
+            </button>
+          </div>
+
+          <!-- Mobile List (Cards) -->
+          <div id="mobile-order-list" class="lg:hidden space-y-3 slide-up">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Desktop Table - Full width with proper column widths -->
+          <div
+            class="hidden lg:block card overflow-x-auto slide-up"
+            style="
+              background: #ffffff;
+              border-radius: 10px;
+              border: 1px solid #edf2f7;
+              box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+              overflow-x: auto;
+            "
+          >
+            <table
+              class="table"
+              role="grid"
+              style="width: 100%; border-collapse: collapse; min-width: 1000px"
+            >
+              <thead>
+                <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0">
+                  <th
+                    scope="col"
+                    style="
+                      min-width: 220px;
+                      text-align: left;
+                      padding: 12px 16px;
+                      color: #475569;
+                      font-size: 12.5px;
+                      font-weight: 600;
+                      text-transform: uppercase;
+                      letter-spacing: 0.3px;
+                      border-bottom: 1px solid #e2e8f0;
+                      white-space: nowrap;
+                    "
+                  >
+                    <button
+                      onclick="sortOrders('name')"
+                      class="flex items-center gap-1.5 hover:text-teal-500 transition-colors"
+                    >
+                      Khách hàng
+                      <i
+                        id="sort-icon-name"
+                        class="fa-solid fa-sort text-[0.625rem] text-slate-400"
+                      ></i>
+                    </button>
+                  </th>
+                  <th
+                    scope="col"
+                    style="
+                      width: 120px;
+                      text-align: left;
+                      padding: 12px 16px;
+                      color: #475569;
+                      font-size: 12.5px;
+                      font-weight: 600;
+                      text-transform: uppercase;
+                      letter-spacing: 0.3px;
+                      border-bottom: 1px solid #e2e8f0;
+                      white-space: nowrap;
+                    "
+                  >
+                    <button
+                      onclick="sortOrders('date')"
+                      class="flex items-center gap-1.5 hover:text-teal-500 transition-colors"
+                    >
+                      Ngày ĐK
+                      <i
+                        id="sort-icon-date"
+                        class="fa-solid fa-sort text-[0.625rem] text-slate-400"
+                      ></i>
+                    </button>
+                  </th>
+                  <th
+                    scope="col"
+                    style="
+                      min-width: 160px;
+                      text-align: left;
+                      padding: 12px 16px;
+                      color: #475569;
+                      font-size: 12.5px;
+                      font-weight: 600;
+                      text-transform: uppercase;
+                      letter-spacing: 0.3px;
+                      border-bottom: 1px solid #e2e8f0;
+                      white-space: nowrap;
+                    "
+                  >
+                    <button
+                      onclick="sortOrders('group')"
+                      class="flex items-center gap-1.5 hover:text-teal-500 transition-colors"
+                    >
+                      Nhóm
+                      <i
+                        id="sort-icon-group"
+                        class="fa-solid fa-sort text-[0.625rem] text-slate-400"
+                      ></i>
+                    </button>
+                  </th>
+                  <th
+                    scope="col"
+                    style="
+                      width: 110px;
+                      text-align: center;
+                      padding: 12px 16px;
+                      color: #475569;
+                      font-size: 12.5px;
+                      font-weight: 600;
+                      text-transform: uppercase;
+                      letter-spacing: 0.3px;
+                      border-bottom: 1px solid #e2e8f0;
+                      white-space: nowrap;
+                    "
+                  >
+                    <button
+                      onclick="sortOrders('product')"
+                      class="flex items-center gap-1.5 hover:text-teal-500 transition-colors"
+                    >
+                      <span id="th-product-label">Màu áo</span>
+                      <i
+                        id="sort-icon-product"
+                        class="fa-solid fa-sort text-[0.625rem] text-slate-400"
+                      ></i>
+                    </button>
+                  </th>
+                  <th
+                    scope="col"
+                    style="
+                      width: 150px;
+                      text-align: right;
+                      padding: 12px 16px;
+                      color: #475569;
+                      font-size: 12.5px;
+                      font-weight: 600;
+                      text-transform: uppercase;
+                      letter-spacing: 0.3px;
+                      border-bottom: 1px solid #e2e8f0;
+                      white-space: nowrap;
+                    "
+                  >
+                    <button
+                      onclick="sortOrders('price')"
+                      class="flex items-center gap-1.5 hover:text-teal-500 transition-colors"
+                    >
+                      Giá tiền
+                      <i
+                        id="sort-icon-price"
+                        class="fa-solid fa-sort text-[0.625rem] text-slate-400"
+                      ></i>
+                    </button>
+                  </th>
+                  <th
+                    scope="col"
+                    style="
+                      width: 130px;
+                      text-align: center;
+                      padding: 12px 16px;
+                      color: #475569;
+                      font-size: 12.5px;
+                      font-weight: 600;
+                      text-transform: uppercase;
+                      letter-spacing: 0.3px;
+                      border-bottom: 1px solid #e2e8f0;
+                      white-space: nowrap;
+                    "
+                  >
+                    <button
+                      onclick="sortOrders('status')"
+                      class="flex items-center gap-1.5 hover:text-teal-500 transition-colors"
+                    >
+                      Trạng thái
+                      <i
+                        id="sort-icon-status"
+                        class="fa-solid fa-sort text-[0.625rem] text-slate-400"
+                      ></i>
+                    </button>
+                  </th>
+                  <th
+                    scope="col"
+                    style="
+                      width: 90px;
+                      text-align: center;
+                      padding: 12px 16px;
+                      color: #475569;
+                      font-size: 12.5px;
+                      font-weight: 600;
+                      letter-spacing: 0.3px;
+                      border-bottom: 1px solid #e2e8f0;
+                      white-space: nowrap;
+                    "
+                  >
+                    Thao tác
+                  </th>
+                </tr>
+              </thead>
+              <tbody
+                id="desktop-order-tbody"
+                class="divide-y divide-slate-100"
+                style="vertical-align: middle"
+              >
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination Bottom (nằm trong view-orders - tự ẩn theo view) -->
+          <div
+            class="flex flex-col items-center mt-4 gap-2 slide-up"
+            style="
+              padding: 16px 20px;
+              border-top: 1px solid #edf2f7;
+              justify-content: flex-end;
+              display: flex;
+              align-items: center;
+            "
+          >
+            <div id="pagination-info" class="text-xs text-text-secondary"></div>
+            <div
+              id="pagination-controls"
+              class="flex items-center gap-1.5 flex-wrap"
+              style="justify-content: flex-end"
+            ></div>
+          </div>
+        </div>
+
+        <!-- VIEW: PRICES -->
+        <div id="view-prices" class="fade-in hidden" role="region" aria-label="Quản lý bảng giá">
+          <!-- Header: Title + Add Button -->
+          <div
+            class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5 slide-up"
+          >
+            <h3 class="text-lg font-semibold text-text-primary">Bảng giá Áo Dài</h3>
+            <button onclick="openPriceModal()" class="btn-primary w-full sm:w-auto min-h-[44px]">
+              <i class="fa-solid fa-plus text-xs"></i> Thêm bảng giá
+            </button>
+          </div>
+
+          <!-- Mobile List (Cards) -->
+          <div id="mobile-price-list" class="lg:hidden space-y-3 slide-up">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Desktop Table - Wrapped in Card -->
+          <div
+            class="hidden lg:block slide-up"
+            style="
+              background: #ffffff;
+              border-radius: 10px;
+              border: 1px solid #edf2f7;
+              box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+              overflow-x: auto;
+              padding: 0 4px;
+            "
+          >
+            <table
+              class="table"
+              role="grid"
+              style="width: 100%; border-collapse: collapse; min-width: 900px"
+            >
+              <thead>
+                <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0">
+                  <th
+                    scope="col"
+                    style="
+                      min-width: 220px;
+                      text-align: left;
+                      padding: 12px 16px;
+                      color: #475569;
+                      font-size: 12.5px;
+                      font-weight: 600;
+                      text-transform: uppercase;
+                      letter-spacing: 0.3px;
+                      border-bottom: 1px solid #e2e8f0;
+                    "
+                  >
+                    Tên bảng giá
+                  </th>
+                  <th
+                    scope="col"
+                    style="
+                      width: 120px;
+                      text-align: center;
+                      padding: 12px 16px;
+                      color: #475569;
+                      font-size: 12.5px;
+                      font-weight: 600;
+                      text-transform: uppercase;
+                      letter-spacing: 0.3px;
+                      border-bottom: 1px solid #e2e8f0;
+                    "
+                  >
+                    Giới tính
+                  </th>
+                  <th
+                    scope="col"
+                    style="
+                      width: 100px;
+                      text-align: center;
+                      padding: 12px 16px;
+                      color: #475569;
+                      font-size: 12.5px;
+                      font-weight: 600;
+                      text-transform: uppercase;
+                      letter-spacing: 0.3px;
+                      border-bottom: 1px solid #e2e8f0;
+                    "
+                  >
+                    Năm
+                  </th>
+                  <th
+                    scope="col"
+                    style="
+                      width: 130px;
+                      text-align: center;
+                      padding: 12px 16px;
+                      color: #475569;
+                      font-size: 12.5px;
+                      font-weight: 600;
+                      text-transform: uppercase;
+                      letter-spacing: 0.3px;
+                      border-bottom: 1px solid #e2e8f0;
+                    "
+                  >
+                    Từ ngày
+                  </th>
+                  <th
+                    scope="col"
+                    style="
+                      width: 130px;
+                      text-align: center;
+                      padding: 12px 16px;
+                      color: #475569;
+                      font-size: 12.5px;
+                      font-weight: 600;
+                      text-transform: uppercase;
+                      letter-spacing: 0.3px;
+                      border-bottom: 1px solid #e2e8f0;
+                    "
+                  >
+                    Đến ngày
+                  </th>
+                  <th
+                    scope="col"
+                    style="
+                      width: 160px;
+                      text-align: right;
+                      padding: 12px 16px;
+                      color: #475569;
+                      font-size: 12.5px;
+                      font-weight: 600;
+                      text-transform: uppercase;
+                      letter-spacing: 0.3px;
+                      border-bottom: 1px solid #e2e8f0;
+                    "
+                  >
+                    Giá tiền
+                  </th>
+                  <th
+                    scope="col"
+                    style="
+                      width: 110px;
+                      text-align: center;
+                      padding: 12px 16px;
+                      color: #475569;
+                      font-size: 12.5px;
+                      font-weight: 600;
+                      text-transform: uppercase;
+                      letter-spacing: 0.3px;
+                      border-bottom: 1px solid #e2e8f0;
+                    "
+                  >
+                    Hiển thị
+                  </th>
+                </tr>
+              </thead>
+              <tbody
+                id="desktop-price-tbody"
+                class="divide-y divide-slate-100"
+                style="vertical-align: middle"
+              >
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- VIEW: FORM -->
+        <div
+          id="view-form"
+          class="fade-in hidden flex justify-center px-4 lg:px-6 py-6 lg:py-10"
+          role="region"
+          aria-label="Thêm/Sửa đơn hàng"
+        >
+          <div class="w-full max-w-[720px] mx-auto">
+            <div
+              class="card slide-up"
+              style="
+                background: #ffffff;
+                border-radius: 12px;
+                padding: 28px 32px;
+                border: 1px solid #edf2f7;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+              "
+            >
+              <div class="flex items-center justify-between mb-6">
+                <h3 id="form-title" class="text-lg font-semibold text-text-primary">
+                  Thêm đơn mới
+                </h3>
+                <span
+                  id="form-type-badge"
+                  class="text-xs px-2 py-1 rounded-full bg-teal-50 text-teal-600 font-medium hidden"
+                  >Áo dài</span
+                >
+              </div>
+
+              <form id="order-form" class="space-y-6" onsubmit="handleFormSubmit(event)">
+                <input type="hidden" id="f-id" value="" />
+                <input type="hidden" id="f-type" value="aodai" />
+
+                <!-- Section: Thông tin cơ bản -->
+                <fieldset class="space-y-4">
+                  <legend
+                    class="text-sm font-semibold text-text-primary mb-3 flex items-center gap-2"
+                  >
+                    <i class="fa-solid fa-user text-teal-500"></i> Thông tin khách hàng
+                  </legend>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        for="f-name"
+                        class="block text-sm font-medium text-text-secondary mb-1.5"
+                        >Họ và tên <span class="text-rose-500" aria-hidden="true">*</span></label
+                      >
+                      <div class="relative">
+                        <i
+                          class="fa-solid fa-user absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"
+                          style="
+                            position: absolute;
+                            left: 14px;
+                            top: 50%;
+                            transform: translateY(-50%);
+                            pointer-events: none;
+                            color: #94a3b8;
+                          "
+                        ></i>
+                        <input
+                          type="text"
+                          id="f-name"
+                          required
+                          placeholder="Ví dụ: Nguyễn Văn A"
+                          autocomplete="name"
+                          class="input pl-10"
+                          style="padding-left: 38px"
+                          aria-describedby="name-hint"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label
+                        for="f-group"
+                        class="block text-sm font-medium text-text-secondary mb-1.5"
+                        >Nhóm sinh hoạt
+                        <span class="text-rose-500" aria-hidden="true">*</span></label
+                      >
+                      <select id="f-group" required class="select input">
+                        <option value="CHÁNH TÂM NHỎ">Chánh Tâm Nhỏ</option>
+                        <option value="TÂM AN">Tâm An</option>
+                        <option value="THÍCH YÊU THƯƠNG">Thích Yêu Thương</option>
+                        <option value="NẮNG YÊU THƯƠNG">Nắng Yêu Thương</option>
+                        <option value="HÍT THỞ MỈM CƯỜI">Hít Thở Mỉm Cười</option>
+                        <option value="TƯƠNG SINH">Tương Sinh</option>
+                        <option value="KHÁC">Khác / Chưa có nhóm</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        for="f-ngay-tao"
+                        class="block text-sm font-medium text-text-secondary mb-1.5"
+                        >Ngày đặt <span class="text-rose-500" aria-hidden="true">*</span></label
+                      >
+                      <div class="relative">
+                        <i
+                          class="fa-solid fa-calendar-days absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"
+                          style="
+                            position: absolute;
+                            left: 14px;
+                            top: 50%;
+                            transform: translateY(-50%);
+                            pointer-events: none;
+                            color: #94a3b8;
+                          "
+                        ></i>
+                        <input
+                          type="date"
+                          id="f-ngay-tao"
+                          required
+                          class="input pl-10"
+                          style="padding-left: 38px"
+                          aria-describedby="date-hint"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label
+                        for="f-phone"
+                        class="block text-sm font-medium text-text-secondary mb-1.5"
+                        >Số điện thoại</label
+                      >
+                      <div class="relative">
+                        <i
+                          class="fa-solid fa-phone absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"
+                          style="
+                            position: absolute;
+                            left: 14px;
+                            top: 50%;
+                            transform: translateY(-50%);
+                            pointer-events: none;
+                            color: #94a3b8;
+                          "
+                        ></i>
+                        <input
+                          type="tel"
+                          id="f-phone"
+                          placeholder="Ví dụ: 0909123456"
+                          autocomplete="tel"
+                          class="input pl-10"
+                          style="padding-left: 38px"
+                          aria-describedby="phone-hint"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <!-- Divider between sections -->
+                <div
+                  class="border-b border-slate-100 pb-4 mb-4"
+                  style="border-bottom: 1px solid #f1f5f9; margin-bottom: 20px"
+                ></div>
+
+                <!-- Section: Áo Dài -->
+                <div id="form-section-aodai" class="space-y-5 block">
+                  <fieldset class="space-y-4">
+                    <legend
+                      class="text-sm font-semibold text-text-primary mb-3 flex items-center gap-2"
+                    >
+                      <i class="fa-solid fa-shirt text-teal-500"></i> Thông tin Áo dài
+                    </legend>
+
+                    <!-- Gender + Price Select -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label class="block text-sm font-medium text-text-secondary mb-1.5"
+                          >Giới tính <span class="text-rose-500" aria-hidden="true">*</span></label
+                        >
+                        <div
+                          class="grid grid-cols-2 gap-2"
+                          role="radiogroup"
+                          aria-label="Chọn giới tính"
+                        >
+                          <label class="relative cursor-pointer">
+                            <input
+                              type="radio"
+                              name="f-gender"
+                              value="Nữ"
+                              checked
+                              class="sr-only peer"
+                              onchange="autoSetPrice()"
+                            />
+                            <div
+                              class="w-full px-4 py-3 min-h-[48px] flex items-center justify-center border border-slate-200 rounded-lg text-center font-medium text-text-secondary peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-600 peer-checked:font-semibold transition-all bg-white hover:border-rose-300"
+                            >
+                              <i class="fa-solid fa-venus mr-1.5"></i> Nữ
+                            </div>
+                          </label>
+                          <label class="relative cursor-pointer">
+                            <input
+                              type="radio"
+                              name="f-gender"
+                              value="Nam"
+                              class="sr-only peer"
+                              onchange="autoSetPrice()"
+                            />
+                            <div
+                              class="w-full px-4 py-3 min-h-[48px] flex items-center justify-center border border-slate-200 rounded-lg text-center font-medium text-text-secondary peer-checked:bg-teal-50 peer-checked:border-teal-500 peer-checked:text-teal-600 peer-checked:font-semibold transition-all bg-white hover:border-teal-300"
+                            >
+                              <i class="fa-solid fa-mars mr-1.5"></i> Nam
+                            </div>
+                          </label>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label
+                          for="f-price-select"
+                          class="block text-sm font-medium text-text-secondary mb-1.5"
+                          >Đơn giá Áo dài
+                          <span class="text-rose-500" aria-hidden="true">*</span></label
+                        >
+                        <div class="relative">
+                          <select
+                            id="f-price-select"
+                            onchange="handlePriceSelectChange()"
+                            class="select input"
+                            aria-label="Chọn đơn giá theo bảng"
+                          >
+                            <!-- Populated by JS -->
+                          </select>
+                          <i
+                            class="fa-solid fa-tag absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+                          ></i>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Custom Price -->
+                    <div id="f-custom-price-container" class="hidden">
+                      <label
+                        for="f-custom-price"
+                        class="block text-sm font-medium text-text-secondary mb-1.5"
+                        >Nhập đơn giá tùy chỉnh (đ/áo)
+                        <span class="text-rose-500" aria-hidden="true">*</span></label
+                      >
+                      <div class="relative">
+                        <input
+                          type="number"
+                          id="f-custom-price"
+                          inputmode="numeric"
+                          placeholder="Nhập số tiền..."
+                          oninput="updateFinalPriceDisplay()"
+                          class="input pl-10"
+                          aria-label="Đơn giá tùy chỉnh"
+                        />
+                        <span
+                          class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"
+                          >đ</span
+                        >
+                      </div>
+                    </div>
+
+                    <!-- Colors - Modern Card Grid (Compact) -->
+                    <div>
+                      <label
+                        class="block text-sm font-medium text-text-secondary mb-2 flex items-center gap-1.5"
+                      >
+                        Màu áo
+                        <span class="text-xs font-normal text-text-secondary"
+                          >(Mỗi màu = 1 áo)</span
+                        >
+                        <span class="text-rose-500" aria-hidden="true">*</span>
+                      </label>
+                      <div
+                        class="grid grid-cols-3 gap-3"
+                        style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px"
+                      >
+                        <label class="relative cursor-pointer group">
+                          <input
+                            type="checkbox"
+                            name="f-colors"
+                            value="CAM"
+                            class="sr-only peer"
+                            onchange="autoSetPrice()"
+                          />
+                          <div
+                            class="p-4 flex flex-col items-center justify-center gap-2 border-2 rounded-xl bg-white peer-checked:border-[2px] peer-checked:border-teal-500 peer-checked:bg-[#F0FDFA] transition-all"
+                            style="
+                              padding: 14px 12px;
+                              border: 2px solid #e2e8f0;
+                              border-radius: 10px;
+                            "
+                          >
+                            <div
+                              class="w-7 h-7 rounded-full bg-orange-500 shadow-inner group-hover:scale-105 transition-transform"
+                            ></div>
+                            <span
+                              class="text-sm font-semibold text-text-secondary peer-checked:text-teal-600 peer-checked:font-semibold"
+                              >Cam</span
+                            >
+                          </div>
+                        </label>
+                        <label class="relative cursor-pointer group">
+                          <input
+                            type="checkbox"
+                            name="f-colors"
+                            value="LAM"
+                            class="sr-only peer"
+                            onchange="autoSetPrice()"
+                          />
+                          <div
+                            class="p-4 flex flex-col items-center justify-center gap-2 border-2 rounded-xl bg-white peer-checked:border-[2px] peer-checked:border-teal-500 peer-checked:bg-[#F0FDFA] transition-all"
+                            style="
+                              padding: 14px 12px;
+                              border: 2px solid #e2e8f0;
+                              border-radius: 10px;
+                            "
+                          >
+                            <div
+                              class="w-7 h-7 rounded-full bg-teal-500 shadow-inner group-hover:scale-105 transition-transform"
+                            ></div>
+                            <span
+                              class="text-sm font-semibold text-text-secondary peer-checked:text-teal-600 peer-checked:font-semibold"
+                              >Lam</span
+                            >
+                          </div>
+                        </label>
+                        <label class="relative cursor-pointer group">
+                          <input
+                            type="checkbox"
+                            name="f-colors"
+                            value="VÀNG"
+                            class="sr-only peer"
+                            onchange="autoSetPrice()"
+                          />
+                          <div
+                            class="p-4 flex flex-col items-center justify-center gap-2 border-2 rounded-xl bg-white peer-checked:border-[2px] peer-checked:border-teal-500 peer-checked:bg-[#F0FDFA] transition-all"
+                            style="
+                              padding: 14px 12px;
+                              border: 2px solid #e2e8f0;
+                              border-radius: 10px;
+                            "
+                          >
+                            <div
+                              class="w-7 h-7 rounded-full bg-amber-500 shadow-inner group-hover:scale-105 transition-transform"
+                            ></div>
+                            <span
+                              class="text-sm font-semibold text-text-secondary peer-checked:text-teal-600 peer-checked:font-semibold"
+                              >Vàng</span
+                            >
+                          </div>
+                        </label>
+                      </div>
+                      <p
+                        id="color-error"
+                        class="text-xs text-rose-500 mt-2 hidden flex items-center gap-1.5 animate-shake"
+                      >
+                        <i class="fa-solid fa-circle-exclamation"></i> Vui lòng chọn ít nhất 1 màu
+                        áo.
+                      </p>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <!-- Section: Túi -->
+                <div id="form-section-tui" class="space-y-5 hidden">
+                  <fieldset class="space-y-4">
+                    <legend
+                      class="text-sm font-semibold text-text-primary mb-3 flex items-center gap-2"
+                    >
+                      <i class="fa-solid fa-bag-shopping text-amber-500"></i> Thông tin Túi
+                    </legend>
+                    <div>
+                      <label
+                        for="f-bag-qty"
+                        class="block text-sm font-medium text-text-secondary mb-1.5"
+                        >Số lượng túi <span class="text-rose-500" aria-hidden="true">*</span>
+                        <span class="text-xs text-slate-400">(60.000đ/chiếc)</span></label
+                      >
+                      <div class="flex items-center">
+                        <button
+                          type="button"
+                          onclick="updateFormBagQuantity(-1)"
+                          aria-label="Giảm số lượng"
+                          class="w-12 h-12 flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:bg-slate-300 rounded-l-lg border border-slate-200 text-xl font-bold text-slate-600 transition-colors"
+                        >
+                          -
+                        </button>
+                        <input
+                          type="number"
+                          id="f-bag-qty"
+                          inputmode="numeric"
+                          value="1"
+                          min="1"
+                          oninput="updateFinalPriceDisplay()"
+                          class="w-24 h-12 text-center bg-white border-y border-slate-200 text-xl font-bold focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        />
+                        <button
+                          type="button"
+                          onclick="updateFormBagQuantity(1)"
+                          aria-label="Tăng số lượng"
+                          class="w-12 h-12 flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:bg-slate-300 rounded-r-lg border border-slate-200 text-xl font-bold text-slate-600 transition-colors"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <!-- Calculated Price - Compact -->
+                <div
+                  class="bg-gradient-to-r from-slate-900 to-slate-800 rounded-xl flex flex-col sm:flex-row justify-between items-center gap-4"
+                  style="padding: 14px 20px; border-radius: 10px"
+                >
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-teal-500/20 flex items-center justify-center">
+                      <i class="fa-solid fa-calculator text-teal-400 text-lg"></i>
+                    </div>
+                    <div>
+                      <p class="text-white/60 text-sm font-medium">Thành tiền</p>
+                      <p id="f-calculated-price" class="text-xl font-bold text-white tabular-nums">
+                        0 đ
+                      </p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-teal-300 text-xs font-medium uppercase tracking-wider">
+                      Tự động tính
+                    </p>
+                    <p class="text-teal-100 text-xs">Cập nhật theo thời gian thực</p>
+                  </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-col sm:flex-row gap-3 pt-2 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onclick="cancelEdit()"
+                    id="f-cancel-btn"
+                    class="btn-secondary flex-1 sm:w-auto hidden"
+                  >
+                    <i class="fa-solid fa-xmark text-xs"></i> Hủy
+                  </button>
+                  <button
+                    type="submit"
+                    id="f-submit-btn"
+                    class="btn-primary flex-1"
+                    style="height: 46px; border-radius: 8px; margin-top: 16px; width: 100%"
+                  >
+                    <i class="fa-solid fa-floppy-disk text-sm"></i> <span>LƯU ĐƠN HÀNG</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- TOAST CONTAINER -->
+    <div
+      id="toast-container"
+      class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"
+    ></div>
+
+    <!-- ORDER DETAIL MODAL -->
+    <div
+      id="order-detail-modal"
+      class="fixed inset-0 z-[60] hidden opacity-0 transition-opacity duration-300"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Chi tiết đơn hàng"
+      onclick="closeOrderDetail()"
+    >
+      <div
+        class="modal-backdrop absolute inset-0 bg-slate-900/55 backdrop-blur-[2px]"
+        aria-hidden="true"
+      ></div>
+      <div
+        onclick="event.stopPropagation()"
+        class="modal-content relative w-full max-w-[660px] max-h-[90vh] overflow-y-auto bg-white rounded-[12px] shadow-[0_20px_40px_rgba(0,0,0,0.2)] mx-auto my-auto"
+        id="order-detail-content"
+      >
+        <div class="md:hidden pt-2 pb-1 flex justify-center">
+          <span class="w-10 h-1.5 rounded-full bg-slate-200"></span>
+        </div>
+        <div
+          class="p-4 lg:p-5 border-b border-slate-100 flex justify-between items-center flex-shrink-0"
+        >
+          <h3 class="font-semibold text-text-primary" id="detail-title">Chi tiết đơn hàng</h3>
+          <button
+            onclick="closeOrderDetail()"
+            aria-label="Đóng"
+            class="p-2 rounded-full text-slate-400 hover:text-text-primary hover:bg-slate-100 transition-colors"
+          >
+            <i class="fa-solid fa-xmark text-xl"></i>
+          </button>
+        </div>
+        <div class="p-4 lg:p-5 pb-safe" id="detail-body">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- PRICE MODAL -->
+    <div
+      id="price-modal"
+      class="fixed inset-0 z-[60] bg-black/50 hidden flex flex-col items-end justify-end transition-opacity duration-300 opacity-0"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Thêm bảng giá"
+      onclick="closePriceModal()"
+    >
+      <div
+        onclick="event.stopPropagation()"
+        class="bg-white w-full max-w-md sheet-max-h flex flex-col transform lg:scale-95 transition-transform duration-300 translate-x-full lg:translate-x-0"
+        id="price-modal-content"
+      >
+        <div class="md:hidden pt-2 pb-1 flex justify-center">
+          <span class="w-10 h-1.5 rounded-full bg-slate-200"></span>
+        </div>
+        <div
+          class="p-4 lg:p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50 flex-shrink-0"
+        >
+          <h3 class="font-semibold text-text-primary">Thêm bảng giá</h3>
+          <button
+            onclick="closePriceModal()"
+            aria-label="Đóng"
+            class="p-2 rounded-full text-slate-400 hover:text-text-primary hover:bg-slate-100 transition-colors"
+          >
+            <i class="fa-solid fa-xmark text-xl"></i>
+          </button>
+        </div>
+        <form
+          id="price-form"
+          class="flex-1 overflow-y-auto p-4 lg:p-5 space-y-4"
+          onsubmit="handlePriceSubmit(event)"
+        >
+          <div>
+            <label for="p-name" class="block text-sm font-medium text-text-secondary mb-1.5"
+              >Tên bảng giá</label
+            >
+            <input type="text" id="p-name" required placeholder="VD: Nữ" class="input" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="p-gender" class="block text-sm font-medium text-text-secondary mb-1.5"
+                >Giới tính</label
+              >
+              <select id="p-gender" required class="select input" aria-label="Giới tính">
+                <option value="Nữ">Nữ</option>
+                <option value="Nam">Nam</option>
+                <option value="Bất kỳ">Bất kỳ</option>
+              </select>
+            </div>
+            <div>
+              <label for="p-year" class="block text-sm font-medium text-text-secondary mb-1.5"
+                >Năm áp dụng</label
+              >
+              <input
+                type="number"
+                id="p-year"
+                inputmode="numeric"
+                required
+                placeholder="VD: 2026"
+                class="input"
+              />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="p-start" class="block text-sm font-medium text-text-secondary mb-1.5"
+                >Từ ngày</label
+              >
+              <input type="date" id="p-start" class="input" />
+            </div>
+            <div>
+              <label for="p-end" class="block text-sm font-medium text-text-secondary mb-1.5"
+                >Đến ngày</label
+              >
+              <input type="date" id="p-end" class="input" />
+            </div>
+          </div>
+          <div>
+            <label for="p-price" class="block text-sm font-medium text-text-secondary mb-1.5"
+              >Giá tiền (đ)</label
+            >
+            <input
+              type="number"
+              id="p-price"
+              inputmode="numeric"
+              required
+              placeholder="VD: 450000"
+              class="input"
+            />
+          </div>
+          <div class="flex items-center gap-3">
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="p-active" class="sr-only peer" checked />
+              <div
+                class="w-10 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-teal-500"
+              ></div>
+              <span class="ml-3 text-sm font-medium text-text-secondary"
+                >Hiển thị lúc thêm đơn</span
+              >
+            </label>
+          </div>
+          <div class="pt-2 flex gap-2">
+            <button type="button" onclick="closePriceModal()" class="btn-secondary flex-1">
+              Hủy
+            </button>
+            <button type="submit" class="btn-primary flex-1">Lưu Giá</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <!-- Core modules (always loaded) -->
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/sheets.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/orders.js"></script>
+    <script src="js/prices.js"></script>
+    <script src="js/form.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+
+    <!-- Lazy-loaded modules -->
+    <!-- LƯU Ý: dùng script-tag injection (KHÔNG dùng import()) vì các file js định nghĩa
+         hàm global (renderDashboard, openOrderDetail...). import() biến chúng thành
+         module-scoped -> typeof renderDashboard === 'function' false -> dashboard trắng. -->
+    <script>
+      function loadScriptOnce(src) {
+        return new Promise((resolve, reject) => {
+          if (document.querySelector('script[data-lazy="' + src + '"]')) return resolve();
+          const s = document.createElement('script');
+          s.src = src;
+          s.dataset.lazy = src;
+          s.onload = resolve;
+          s.onerror = () => reject(new Error('Không tải được ' + src));
+          document.body.appendChild(s);
+        });
+      }
+
+      async function loadDashboard() {
+        await loadScriptOnce('js/dashboard.js');
+      }
+
+      async function loadOrderDetail() {
+        await loadScriptOnce('js/order-detail.js');
+      }
+
+      async function loadOrderDetailThenOpen(id) {
+        await loadOrderDetail();
+        if (typeof openOrderDetail === 'function') {
+          openOrderDetail(id);
+        }
+      }
+
+      // Expose for switchTab to call
+      window.loadDashboard = loadDashboard;
+      window.loadOrderDetail = loadOrderDetail;
+      window.loadOrderDetailThenOpen = loadOrderDetailThenOpen;
+    </script>
+
+    <!-- Service Worker Registration -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker
+            .register('sw.js')
+            .then(reg => console.log('[SW] Registered:', reg.scope))
+            .catch(err => console.warn('[SW] Registration failed:', err));
+        });
+      }
+    </script>
+  </body>
+</html>

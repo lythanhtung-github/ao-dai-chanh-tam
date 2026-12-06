@@ -2,59 +2,61 @@
 let currentDetailOrderId = null;
 
 function openOrderDetail(id) {
-    currentDetailOrderId = id;
-    renderOrderDetail();
-    const modal = document.getElementById('order-detail-modal');
-    modal.classList.remove('hidden');
-    setTimeout(() => {
-        modal.classList.remove('opacity-0');
-    }, 10);
-    document.body.style.overflow = 'hidden';
+  currentDetailOrderId = id;
+  renderOrderDetail();
+  const modal = document.getElementById('order-detail-modal');
+  modal.classList.remove('hidden');
+  setTimeout(() => {
+    modal.classList.remove('opacity-0');
+  }, 10);
+  document.body.style.overflow = 'hidden';
 }
 
 function closeOrderDetail() {
-    const modal = document.getElementById('order-detail-modal');
-    modal.classList.add('opacity-0');
-    setTimeout(() => {
-        modal.classList.add('hidden');
-        currentDetailOrderId = null;
-        document.body.style.overflow = '';
-    }, 300);
+  const modal = document.getElementById('order-detail-modal');
+  modal.classList.add('opacity-0');
+  setTimeout(() => {
+    modal.classList.add('hidden');
+    currentDetailOrderId = null;
+    document.body.style.overflow = '';
+  }, 300);
 }
 
 function renderOrderDetail() {
-    const order = orders.find(o => o.id === currentDetailOrderId);
-    if (!order) return;
+  const order = orders.find(o => o.id === currentDetailOrderId);
+  if (!order) return;
 
-    const body = document.getElementById('detail-body');
-    const paid = getPaidAmount(order);
-    const remaining = Math.max(0, order.price - paid);
-    const style = STATUS_STYLES[order.status] || STATUS_STYLES['MỚI'];
-    const escName = escapeHtml(order.name);
-    const escGroup = escapeHtml(order.group);
-    const escStatus = escapeHtml(order.status);
+  const body = document.getElementById('detail-body');
+  const paid = getPaidAmount(order);
+  const remaining = Math.max(0, order.price - paid);
+  const style = STATUS_STYLES[order.status] || STATUS_STYLES['MỚI'];
+  const escName = escapeHtml(order.name);
+  const escGroup = escapeHtml(order.group);
+  const escStatus = escapeHtml(order.status);
 
-    let progressHtml = '';
-    let colorPillsHtml = '';
+  let progressHtml = '';
+  let colorPillsHtml = '';
 
-    if (order.type === 'aodai') {
-        // Chip màu gọn đặt trên header tiến độ: chạm để thêm/bớt màu, tổng tiền tự cập nhật
-        const selectedColors = order.colors || [];
-        const allColors = [...Object.keys(COLOR_MAP)];
-        selectedColors.forEach(c => {
-            if (!allColors.includes(c)) allColors.push(c); // màu cũ không có trong bảng màu vẫn hiển thị
-        });
-        colorPillsHtml = allColors.map(c => {
-            const sel = selectedColors.includes(c);
-            const colorBg = COLOR_MAP[c] || 'bg-slate-300';
-            const label = c.charAt(0) + c.slice(1).toLowerCase();
-            return `<button type="button" onclick="toggleDetailColor('${order.id}', '${c}')" aria-pressed="${sel}" title="Mỗi màu = 1 áo — chạm để thêm/bớt màu" class="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-full text-[12.5px] font-semibold transition-all cursor-pointer" style="border: 1.5px solid ${sel ? '#00B5B8' : '#E2E8F0'}; background: ${sel ? '#F0FDFA' : '#FFFFFF'}; color: ${sel ? '#0D9488' : '#94A3B8'};"><span class="w-3 h-3 rounded-full ${colorBg}"></span>${label}<i class="fa-solid ${sel ? 'fa-check' : 'fa-plus'} text-[9px]"></i></button>`;
-        }).join('');
+  if (order.type === 'aodai') {
+    // Chip màu gọn đặt trên header tiến độ: chạm để thêm/bớt màu, tổng tiền tự cập nhật
+    const selectedColors = order.colors || [];
+    const allColors = [...Object.keys(COLOR_MAP)];
+    selectedColors.forEach(c => {
+      if (!allColors.includes(c)) allColors.push(c); // màu cũ không có trong bảng màu vẫn hiển thị
+    });
+    colorPillsHtml = allColors
+      .map(c => {
+        const sel = selectedColors.includes(c);
+        const colorBg = COLOR_MAP[c] || 'bg-slate-300';
+        const label = c.charAt(0) + c.slice(1).toLowerCase();
+        return `<button type="button" onclick="toggleDetailColor('${order.id}', '${c}')" aria-pressed="${sel}" title="Mỗi màu = 1 áo — chạm để thêm/bớt màu" class="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-full text-[12.5px] font-semibold transition-all cursor-pointer" style="border: 1.5px solid ${sel ? '#00B5B8' : '#E2E8F0'}; background: ${sel ? '#F0FDFA' : '#FFFFFF'}; color: ${sel ? '#0D9488' : '#94A3B8'};"><span class="w-3 h-3 rounded-full ${colorBg}"></span>${label}<i class="fa-solid ${sel ? 'fa-check' : 'fa-plus'} text-[9px]"></i></button>`;
+      })
+      .join('');
 
-        order.colors.forEach(c => {
-            const det = order.chi_tiet_mau[c];
-            const colorBg = COLOR_MAP[c] || 'bg-slate-300';
-            progressHtml += `
+    order.colors.forEach(c => {
+      const det = order.chi_tiet_mau[c];
+      const colorBg = COLOR_MAP[c] || 'bg-slate-300';
+      progressHtml += `
                 <div class="border border-slate-200 rounded-lg overflow-hidden mb-2.5 bg-white transition-all" style="border: 1px solid #E2E8F0; border-radius: 10px;">
                     <!-- Tầng 1: Header màu áo -->
                     <div class="flex items-center gap-2.5 px-3 py-2.5 border-b border-slate-100" style="border-bottom: 1px solid #F1F5F9;">
@@ -99,10 +101,10 @@ function renderOrderDetail() {
                     </div>
                 </div>
             `;
-        });
-    } else {
-        // Bags Progress
-        progressHtml = `
+    });
+  } else {
+    // Bags Progress
+    progressHtml = `
             <div class="border border-slate-200/70 rounded-lg p-3 mb-2.5 flex flex-col md:flex-row justify-between md:items-center bg-white/60 gap-4">
                 <div>
                     <div class="text-sm text-slate-500 font-medium mb-0.5">Số lượng túi đã giao</div>
@@ -115,17 +117,18 @@ function renderOrderDetail() {
                 </div>
             </div>
         `;
-    }
+  }
 
-    let historyHtml = '';
-    if (order.lich_su_thanh_toan && order.lich_su_thanh_toan.length > 0) {
-        historyHtml = `<div>`;
-        order.lich_su_thanh_toan.forEach((p, idx) => {
-            const methodBadge = p.phuong_thuc === 'Chuyển khoản'
-                ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/80">Chuyển khoản</span>`
-                : `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-50 text-orange-700 border border-orange-200/80">Tiền mặt</span>`;
+  let historyHtml = '';
+  if (order.lich_su_thanh_toan && order.lich_su_thanh_toan.length > 0) {
+    historyHtml = `<div>`;
+    order.lich_su_thanh_toan.forEach((p, idx) => {
+      const methodBadge =
+        p.phuong_thuc === 'Chuyển khoản'
+          ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/80">Chuyển khoản</span>`
+          : `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-50 text-orange-700 border border-orange-200/80">Tiền mặt</span>`;
 
-            historyHtml += `
+      historyHtml += `
                 <div class="flex justify-between items-center text-sm py-2.5 border-b border-dashed border-slate-300/60">
                     <div class="text-slate-500 font-medium flex items-center flex-wrap gap-1">
                         <i class="fa-regular fa-clock mr-1 text-slate-300"></i>
@@ -139,13 +142,13 @@ function renderOrderDetail() {
                     <div class="font-semibold text-slate-800 whitespace-nowrap tabular-nums">${formatMoney(p.so_tien)}</div>
                 </div>
             `;
-        });
-        historyHtml += `</div>`;
-    } else {
-        historyHtml = `<p class="text-sm text-slate-400 mt-2 italic">Chưa có lịch sử giao dịch.</p>`;
-    }
+    });
+    historyHtml += `</div>`;
+  } else {
+    historyHtml = `<p class="text-sm text-slate-400 mt-2 italic">Chưa có lịch sử giao dịch.</p>`;
+  }
 
-    body.innerHTML = `
+  body.innerHTML = `
         <div class="mb-5">
             <div class="flex items-center gap-2">
                 <div id="detail-name-wrap" class="min-w-0 flex-1">
@@ -185,7 +188,9 @@ function renderOrderDetail() {
                 </div>
             </div>
 
-            ${remaining > 0 ? `
+            ${
+              remaining > 0
+                ? `
                 <div class="space-y-2.5 mb-3">
                     <!-- Hàng 1: Số tiền nộp -->
                     <input type="number" id="detail-pay-amount" inputmode="numeric" placeholder="Nhập số tiền nộp..." aria-label="Số tiền nộp" class="w-full px-4 py-2.5 min-h-[44px] bg-white border border-slate-300/70 rounded-lg text-base md:text-sm focus:outline-none focus:border-sky-500">
@@ -209,11 +214,13 @@ function renderOrderDetail() {
                     <!-- Hàng 3: Nút Nộp tiền (full width mobile, auto desktop) -->
                     <button onclick="addPaymentInstallment('${order.id}')" class="w-full sm:w-auto px-5 py-3 min-h-[48px] ${order.type === 'tui' ? 'bg-amber-600 hover:bg-amber-700 active:bg-amber-800' : 'bg-sky-600 hover:bg-sky-700 active:bg-sky-800'} text-white font-semibold rounded-lg text-sm whitespace-nowrap transition-colors">Nộp tiền</button>
                 </div>
-            ` : `
+            `
+                : `
                 <div class="mb-3 text-sm font-semibold text-emerald-700 bg-emerald-50/70 p-2.5 rounded-lg flex items-center gap-2 border border-emerald-200/60">
                     <i class="fa-solid fa-check"></i> Đã thanh toán đủ toàn bộ đơn hàng
                 </div>
-            `}
+            `
+            }
 
             <div>
                 <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400 mb-2">Lịch sử thu tiền</div>
@@ -222,15 +229,19 @@ function renderOrderDetail() {
         </div>
 
         <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; background: #F8FAFC; border-top: 1px solid #E2E8F0; border-radius: 0 0 12px 12px;">
-            ${order.status !== 'HỦY' ? `
+            ${
+              order.status !== 'HỦY'
+                ? `
                 <button onclick="cancelOrder('${order.id}')" title="Hủy bỏ đơn hàng" style="background: transparent; border: none; color: #E11D48; font-size: 13.5px; font-weight: 500; padding: 8px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: all 0.2s ease;" onmouseover="this.style.background='#FFF1F2'; this.style.color='#BE123C';" onmouseout="this.style.background='transparent'; this.style.color='#E11D48';">
                     <i class="fa-solid fa-ban" style="font-size: 13px;"></i> Hủy bỏ đơn hàng
                 </button>
-            ` : `
+            `
+                : `
                 <button onclick="restoreOrder('${order.id}')" title="Phục hồi đơn hàng" style="background: transparent; border: none; color: #059669; font-size: 13.5px; font-weight: 500; padding: 8px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: all 0.2s ease;" onmouseover="this.style.background='#ECFDF5'; this.style.color='#047857';" onmouseout="this.style.background='transparent'; this.style.color='#059669';">
                     <i class="fa-solid fa-rotate-left" style="font-size: 13px;"></i> Phục hồi đơn hàng
                 </button>
-            `}
+            `
+            }
             <button onclick="syncCurrentOrderDetail()" style="background: #00B5B8; color: #FFFFFF; border: none; height: 40px; padding: 0 24px; min-width: 130px; border-radius: 8px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; box-shadow: 0 2px 4px rgba(0, 181, 184, 0.25); transition: all 0.2s ease;" onmouseover="this.style.background='#009DA0'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 8px rgba(0, 181, 184, 0.3)';" onmouseout="this.style.background='#00B5B8'; this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(0, 181, 184, 0.25)';">
                 <i class="fa-solid fa-floppy-disk" style="font-size: 14px;"></i> LƯU
             </button>
@@ -239,272 +250,283 @@ function renderOrderDetail() {
 }
 
 function syncCurrentOrderDetail() {
-    const order = orders.find(o => o.id === currentDetailOrderId);
-    if (order) {
-        // Gửi đồng bộ chạy nền (no-cors) rồi đóng modal ngay; lỗi mạng thì đơn vẫn ở hàng chờ để thử lại
-        showToast('Đã lưu — đang đồng bộ lên Cloud...', 'info');
-        syncToGoogleSheets('UPDATE', order);
-        closeOrderDetail();
-    }
+  const order = orders.find(o => o.id === currentDetailOrderId);
+  if (order) {
+    // Gửi đồng bộ chạy nền (no-cors) rồi đóng modal ngay; lỗi mạng thì đơn vẫn ở hàng chờ để thử lại
+    showToast('Đã lưu — đang đồng bộ lên Cloud...', 'info');
+    syncToGoogleSheets('UPDATE', order);
+    closeOrderDetail();
+  }
 }
 
 function toggleColorState(orderId, color, field, value) {
-    const idx = orders.findIndex(o => o.id === orderId);
-    if (idx > -1) {
-        const today = getTodayFormatted();
-        // field là 'ngay_nhan_tho' / 'ngay_giao' / 'ngay_gui_tien', value là ngày (dd/mm/yyyy) khi check, rỗng khi uncheck
-        // Đồng bộ boolean flag tương ứng: có ngày = true, không ngày = false
-        if (field === 'ngay_nhan_tho') {
-            orders[idx].chi_tiet_mau[color].ngay_nhan_tho = value || null;
-            orders[idx].chi_tiet_mau[color].nhan_tho = !!value;
-        } else if (field === 'ngay_giao') {
-            orders[idx].chi_tiet_mau[color].ngay_giao = value || null;
-            orders[idx].chi_tiet_mau[color].giao_khach = !!value;
-        } else if (field === 'ngay_gui_tien') {
-            orders[idx].chi_tiet_mau[color].ngay_gui_tien = value || null;
-            orders[idx].chi_tiet_mau[color].gui_tien_tho = !!value;
-        }
-        
-        evaluateOrderStatus(orders[idx]);
-        saveData();
-        markPendingSync(orders[idx].id);
-        renderOrderDetail();
-        renderOrders();
+  const idx = orders.findIndex(o => o.id === orderId);
+  if (idx > -1) {
+    const today = getTodayFormatted();
+    // field là 'ngay_nhan_tho' / 'ngay_giao' / 'ngay_gui_tien', value là ngày (dd/mm/yyyy) khi check, rỗng khi uncheck
+    // Đồng bộ boolean flag tương ứng: có ngày = true, không ngày = false
+    if (field === 'ngay_nhan_tho') {
+      orders[idx].chi_tiet_mau[color].ngay_nhan_tho = value || null;
+      orders[idx].chi_tiet_mau[color].nhan_tho = !!value;
+    } else if (field === 'ngay_giao') {
+      orders[idx].chi_tiet_mau[color].ngay_giao = value || null;
+      orders[idx].chi_tiet_mau[color].giao_khach = !!value;
+    } else if (field === 'ngay_gui_tien') {
+      orders[idx].chi_tiet_mau[color].ngay_gui_tien = value || null;
+      orders[idx].chi_tiet_mau[color].gui_tien_tho = !!value;
     }
+
+    evaluateOrderStatus(orders[idx]);
+    saveData();
+    markPendingSync(orders[idx].id);
+    renderOrderDetail();
+    renderOrders();
+  }
 }
 
 function updateColorDate(orderId, color, field, value) {
-    const idx = orders.findIndex(o => o.id === orderId);
-    if (idx > -1) {
-        orders[idx].chi_tiet_mau[color][field] = parseToDDMMYYYY(value);
-        saveData();
-        markPendingSync(orders[idx].id);
-        renderOrderDetail();
-    }
+  const idx = orders.findIndex(o => o.id === orderId);
+  if (idx > -1) {
+    orders[idx].chi_tiet_mau[color][field] = parseToDDMMYYYY(value);
+    saveData();
+    markPendingSync(orders[idx].id);
+    renderOrderDetail();
+  }
 }
 
 // Thêm/bớt màu áo ngay trong màn hình chi tiết; tổng tiền = đơn giá hiện tại × số màu mới
 function toggleDetailColor(orderId, color) {
-    const idx = orders.findIndex(o => o.id === orderId);
-    if (idx === -1) return;
-    const order = orders[idx];
-    const oldColors = order.colors || [];
-    if (oldColors.length === 0) return;
-    const oldCount = oldColors.length;
-    const isRemove = oldColors.includes(color);
+  const idx = orders.findIndex(o => o.id === orderId);
+  if (idx === -1) return;
+  const order = orders[idx];
+  const oldColors = order.colors || [];
+  if (oldColors.length === 0) return;
+  const oldCount = oldColors.length;
+  const isRemove = oldColors.includes(color);
 
-    if (isRemove) {
-        if (oldCount === 1) {
-            showToast('Đơn hàng phải có ít nhất 1 màu áo.', 'error');
-            return;
-        }
-        if (colorHasProgress(order.chi_tiet_mau && order.chi_tiet_mau[color])) {
-            if (!confirm(`Màu ${color} đã có tiến độ (nhận thợ/giao khách/gửi tiền) và sẽ bị XÓA nếu tiếp tục. Tiếp tục?`)) return;
-        }
+  if (isRemove) {
+    if (oldCount === 1) {
+      showToast('Đơn hàng phải có ít nhất 1 màu áo.', 'error');
+      return;
     }
+    if (colorHasProgress(order.chi_tiet_mau && order.chi_tiet_mau[color])) {
+      if (
+        !confirm(
+          `Màu ${color} đã có tiến độ (nhận thợ/giao khách/gửi tiền) và sẽ bị XÓA nếu tiếp tục. Tiếp tục?`
+        )
+      )
+        return;
+    }
+  }
 
-    // Đơn giá 1 áo = tổng tiền hiện tại / số màu hiện có (tính trước khi thay đổi)
-    const unitPrice = Math.round(order.price / oldCount);
+  // Đơn giá 1 áo = tổng tiền hiện tại / số màu hiện có (tính trước khi thay đổi)
+  const unitPrice = Math.round(order.price / oldCount);
 
-    if (isRemove) {
-        order.colors = oldColors.filter(c => c !== color);
-        if (order.chi_tiet_mau) delete order.chi_tiet_mau[color];
+  if (isRemove) {
+    order.colors = oldColors.filter(c => c !== color);
+    if (order.chi_tiet_mau) delete order.chi_tiet_mau[color];
+  } else {
+    order.colors = [...oldColors, color];
+    order.chi_tiet_mau = order.chi_tiet_mau || {};
+    order.chi_tiet_mau[color] = createEmptyColorDetail();
+  }
+  order.price = unitPrice * order.colors.length;
+
+  evaluateOrderStatus(order);
+  saveData();
+  markPendingSync(order.id);
+  renderOrderDetail();
+  renderOrders();
+  showToast(
+    isRemove
+      ? `Đã xóa màu ${color} — Tổng tiền mới: ${formatMoney(order.price)} (Chưa đồng bộ)`
+      : `Đã thêm màu ${color} — Tổng tiền mới: ${formatMoney(order.price)} (Chưa đồng bộ)`,
+    'info'
+  );
+}
+
+// Sửa tên khách ngay trong màn hình chi tiết (bấm icon bút beside tên)
+function startEditOrderName(orderId) {
+  const order = orders.find(o => o.id === orderId);
+  if (!order) return;
+  const wrap = document.getElementById('detail-name-wrap');
+  if (!wrap) return;
+
+  wrap.innerHTML = `
+        <input id="detail-name-input" type="text" value="${escapeHtml(order.name)}" maxlength="120" aria-label="Tên khách hàng"
+            class="w-full px-3 py-1.5 bg-white border border-sky-400 rounded-lg text-[20px] leading-tight text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+    `;
+  const input = document.getElementById('detail-name-input');
+  input.focus();
+  input.select();
+
+  // Enter/blur -> lưu; Escape -> hủy; chặn lưu 2 lần (blur sau Enter)
+  const commitOnce = () => {
+    if (input.dataset.done) return;
+    input.dataset.done = '1';
+    commitOrderName(orderId, input.value);
+  };
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      e.stopPropagation();
+      commitOnce();
+    } else if (e.key === 'Escape') {
+      e.stopPropagation(); // Esc chỉ hủy sửa tên, không đóng modal chi tiết
+      input.dataset.done = '1'; // bỏ qua blur sau khi hủy
+      renderOrderDetail();
+    }
+  });
+  input.addEventListener('blur', commitOnce);
+}
+
+function commitOrderName(orderId, rawValue) {
+  const order = orders.find(o => o.id === orderId);
+  const newName = (rawValue || '').trim();
+  if (!order || !newName || newName === order.name) {
+    renderOrderDetail(); // rỗng hoặc không đổi -> trả về tên cũ
+    return;
+  }
+  order.name = newName;
+  saveData();
+  markPendingSync(order.id);
+  renderOrderDetail();
+  renderOrders();
+  showToast(`Đã đổi tên khách thành "${newName}" (Chưa đồng bộ)`, 'info');
+}
+
+function updateBagDelivery(orderId, action) {
+  const idx = orders.findIndex(o => o.id === orderId);
+  if (idx > -1) {
+    let order = orders[idx];
+    if (action === 'ALL') {
+      order.delivered_quantity = order.quantity;
     } else {
-        order.colors = [...oldColors, color];
-        order.chi_tiet_mau = order.chi_tiet_mau || {};
-        order.chi_tiet_mau[color] = createEmptyColorDetail();
+      let newQty = (order.delivered_quantity || 0) + action;
+      if (newQty < 0) newQty = 0;
+      if (newQty > order.quantity) newQty = order.quantity;
+      order.delivered_quantity = newQty;
     }
-    order.price = unitPrice * order.colors.length;
 
     evaluateOrderStatus(order);
     saveData();
     markPendingSync(order.id);
     renderOrderDetail();
     renderOrders();
-    showToast(isRemove
-        ? `Đã xóa màu ${color} — Tổng tiền mới: ${formatMoney(order.price)} (Chưa đồng bộ)`
-        : `Đã thêm màu ${color} — Tổng tiền mới: ${formatMoney(order.price)} (Chưa đồng bộ)`, 'info');
+  }
 }
 
-// Sửa tên khách ngay trong màn hình chi tiết (bấm icon bút beside tên)
-function startEditOrderName(orderId) {
-    const order = orders.find(o => o.id === orderId);
-    if (!order) return;
-    const wrap = document.getElementById('detail-name-wrap');
-    if (!wrap) return;
+function addPaymentInstallment(orderId) {
+  const input = document.getElementById('detail-pay-amount');
+  const methodSelect = document.getElementById('detail-pay-method');
+  const dateInput = document.getElementById('detail-pay-date');
+  let amt = parseInt(input.value);
+  const method = methodSelect ? methodSelect.value : 'Chuyển khoản';
+  const ngay =
+    dateInput && dateInput.value ? parseToDDMMYYYY(dateInput.value) : getTodayFormatted();
 
-    wrap.innerHTML = `
-        <input id="detail-name-input" type="text" value="${escapeHtml(order.name)}" maxlength="120" aria-label="Tên khách hàng"
-            class="w-full px-3 py-1.5 bg-white border border-sky-400 rounded-lg text-[20px] leading-tight text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
-    `;
-    const input = document.getElementById('detail-name-input');
-    input.focus();
-    input.select();
+  if (!amt || amt <= 0) return;
 
-    // Enter/blur -> lưu; Escape -> hủy; chặn lưu 2 lần (blur sau Enter)
-    const commitOnce = () => {
-        if (input.dataset.done) return;
-        input.dataset.done = '1';
-        commitOrderName(orderId, input.value);
-    };
-    input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            e.stopPropagation();
-            commitOnce();
-        } else if (e.key === 'Escape') {
-            e.stopPropagation(); // Esc chỉ hủy sửa tên, không đóng modal chi tiết
-            input.dataset.done = '1'; // bỏ qua blur sau khi hủy
-            renderOrderDetail();
-        }
-    });
-    input.addEventListener('blur', commitOnce);
-}
+  const idx = orders.findIndex(o => o.id === orderId);
+  if (idx > -1) {
+    const order = orders[idx];
+    const paid = getPaidAmount(order);
+    const remaining = order.price - paid;
 
-function commitOrderName(orderId, rawValue) {
-    const order = orders.find(o => o.id === orderId);
-    const newName = (rawValue || '').trim();
-    if (!order || !newName || newName === order.name) {
-        renderOrderDetail(); // rỗng hoặc không đổi -> trả về tên cũ
-        return;
-    }
-    order.name = newName;
+    if (amt > remaining) amt = remaining;
+
+    order.lich_su_thanh_toan.push({ ngay: ngay, so_tien: amt, phuong_thuc: method });
+
+    evaluateOrderStatus(order);
     saveData();
     markPendingSync(order.id);
     renderOrderDetail();
     renderOrders();
-    showToast(`Đã đổi tên khách thành "${newName}" (Chưa đồng bộ)`, 'info');
-}
-
-function updateBagDelivery(orderId, action) {
-    const idx = orders.findIndex(o => o.id === orderId);
-    if (idx > -1) {
-        let order = orders[idx];
-        if (action === 'ALL') {
-            order.delivered_quantity = order.quantity;
-        } else {
-            let newQty = (order.delivered_quantity || 0) + action;
-            if (newQty < 0) newQty = 0;
-            if (newQty > order.quantity) newQty = order.quantity;
-            order.delivered_quantity = newQty;
-        }
-        
-        evaluateOrderStatus(order);
-        saveData();
-        markPendingSync(order.id);
-        renderOrderDetail();
-        renderOrders();
-    }
-}
-
-function addPaymentInstallment(orderId) {
-    const input = document.getElementById('detail-pay-amount');
-    const methodSelect = document.getElementById('detail-pay-method');
-    const dateInput = document.getElementById('detail-pay-date');
-    let amt = parseInt(input.value);
-    const method = methodSelect ? methodSelect.value : 'Chuyển khoản';
-    const ngay = (dateInput && dateInput.value) ? parseToDDMMYYYY(dateInput.value) : getTodayFormatted();
-
-    if (!amt || amt <= 0) return;
-
-    const idx = orders.findIndex(o => o.id === orderId);
-    if (idx > -1) {
-        const order = orders[idx];
-        const paid = getPaidAmount(order);
-        const remaining = order.price - paid;
-
-        if (amt > remaining) amt = remaining;
-
-        order.lich_su_thanh_toan.push({ ngay: ngay, so_tien: amt, phuong_thuc: method });
-
-        evaluateOrderStatus(order);
-        saveData();
-        markPendingSync(order.id);
-        renderOrderDetail();
-        renderOrders();
-        showToast(`Đã ghi nhận ${formatMoney(amt)} ngày ${ngay} (Chưa đồng bộ)`);
-    }
+    showToast(`Đã ghi nhận ${formatMoney(amt)} ngày ${ngay} (Chưa đồng bộ)`);
+  }
 }
 
 function updatePaymentDate(orderId, index, value) {
-    const idx = orders.findIndex(o => o.id === orderId);
-    if (idx === -1) return;
-    const installment = (orders[idx].lich_su_thanh_toan || [])[index];
-    if (!installment) return;
-    if (!value) {
-        renderOrderDetail(); // bỏ trống -> trả về giá trị cũ
-        return;
-    }
-    installment.ngay = parseToDDMMYYYY(value);
-    saveData();
-    markPendingSync(orderId);
-    renderOrderDetail();
-    renderOrders();
-    showToast(`Đã cập nhật ngày nộp tiền: ${installment.ngay} (Chưa đồng bộ)`, 'info');
+  const idx = orders.findIndex(o => o.id === orderId);
+  if (idx === -1) return;
+  const installment = (orders[idx].lich_su_thanh_toan || [])[index];
+  if (!installment) return;
+  if (!value) {
+    renderOrderDetail(); // bỏ trống -> trả về giá trị cũ
+    return;
+  }
+  installment.ngay = parseToDDMMYYYY(value);
+  saveData();
+  markPendingSync(orderId);
+  renderOrderDetail();
+  renderOrders();
+  showToast(`Đã cập nhật ngày nộp tiền: ${installment.ngay} (Chưa đồng bộ)`, 'info');
 }
 
 function evaluateOrderStatus(order) {
-    if (order.status === 'HỦY') return;
+  if (order.status === 'HỦY') return;
 
-    const paid = getPaidAmount(order);
-    const isFullyPaid = paid >= order.price;
-    
-    if (order.type === 'aodai') {
-        const totalColors = order.colors.length;
-        const delivered = order.colors.filter(c => order.chi_tiet_mau[c]?.ngay_giao).length;
-        const receivedFromTailor = order.colors.filter(c => order.chi_tiet_mau[c]?.ngay_nhan_tho).length;
-        const sentMoneyToTailor = order.colors.filter(c => order.chi_tiet_mau[c]?.ngay_gui_tien).length;
+  const paid = getPaidAmount(order);
+  const isFullyPaid = paid >= order.price;
 
-        // HOÀN TẤT: TẤT CẢ màu đã nhận từ thợ, giao khách, gửi tiền thợ VÀ đã thu đủ tiền
-        // Dùng ngày làm khóa: có ngày = đã hoàn thành trạng thái đó
-        const allColorsComplete = delivered === totalColors 
-            && receivedFromTailor === totalColors 
-            && sentMoneyToTailor === totalColors 
-            && isFullyPaid;
+  if (order.type === 'aodai') {
+    const totalColors = order.colors.length;
+    const delivered = order.colors.filter(c => order.chi_tiet_mau[c]?.ngay_giao).length;
+    const receivedFromTailor = order.colors.filter(
+      c => order.chi_tiet_mau[c]?.ngay_nhan_tho
+    ).length;
+    const sentMoneyToTailor = order.colors.filter(c => order.chi_tiet_mau[c]?.ngay_gui_tien).length;
 
-        if (allColorsComplete) {
-            order.status = 'HOÀN TẤT';
-        } else if (paid > 0 || receivedFromTailor > 0 || delivered > 0 || sentMoneyToTailor > 0) {
-            order.status = 'ĐANG XỬ LÝ';
-        } else {
-            order.status = 'MỚI';
-        }
+    // HOÀN TẤT: TẤT CẢ màu đã nhận từ thợ, giao khách, gửi tiền thợ VÀ đã thu đủ tiền
+    // Dùng ngày làm khóa: có ngày = đã hoàn thành trạng thái đó
+    const allColorsComplete =
+      delivered === totalColors &&
+      receivedFromTailor === totalColors &&
+      sentMoneyToTailor === totalColors &&
+      isFullyPaid;
+
+    if (allColorsComplete) {
+      order.status = 'HOÀN TẤT';
+    } else if (paid > 0 || receivedFromTailor > 0 || delivered > 0 || sentMoneyToTailor > 0) {
+      order.status = 'ĐANG XỬ LÝ';
     } else {
-        const delivered = order.delivered_quantity || 0;
-        
-        // Túi: đã giao đủ số lượng VÀ đã thu đủ tiền
-        if (delivered >= order.quantity && isFullyPaid) {
-            order.status = 'HOÀN TẤT';
-        } else if (paid > 0 || delivered > 0) {
-            order.status = 'ĐANG XỬ LÝ';
-        } else {
-            order.status = 'MỚI';
-        }
+      order.status = 'MỚI';
     }
+  } else {
+    const delivered = order.delivered_quantity || 0;
+
+    // Túi: đã giao đủ số lượng VÀ đã thu đủ tiền
+    if (delivered >= order.quantity && isFullyPaid) {
+      order.status = 'HOÀN TẤT';
+    } else if (paid > 0 || delivered > 0) {
+      order.status = 'ĐANG XỬ LÝ';
+    } else {
+      order.status = 'MỚI';
+    }
+  }
 }
 
 function cancelOrder(id) {
-    if (!confirm('Bạn chắc chắn muốn HỦY đơn hàng này? (nhấn nút LƯU để đồng bộ lên Cloud)')) return;
-    const idx = orders.findIndex(o => o.id === id);
-    if (idx > -1) {
-        orders[idx].status = 'HỦY';
-        saveData();
-        markPendingSync(orders[idx].id);
-        renderOrderDetail();
-        renderOrders();
-        showToast('Đã hủy đơn hàng (Chưa đồng bộ)', 'info');
-    }
+  if (!confirm('Bạn chắc chắn muốn HỦY đơn hàng này? (nhấn nút LƯU để đồng bộ lên Cloud)')) return;
+  const idx = orders.findIndex(o => o.id === id);
+  if (idx > -1) {
+    orders[idx].status = 'HỦY';
+    saveData();
+    markPendingSync(orders[idx].id);
+    renderOrderDetail();
+    renderOrders();
+    showToast('Đã hủy đơn hàng (Chưa đồng bộ)', 'info');
+  }
 }
 
 function restoreOrder(id) {
-    const idx = orders.findIndex(o => o.id === id);
-    if (idx > -1) {
-        evaluateOrderStatus(orders[idx]);
-        saveData();
-        markPendingSync(orders[idx].id);
-        renderOrderDetail();
-        renderOrders();
-        showToast('Đã phục hồi đơn hàng (Chưa đồng bộ)', 'info');
-    }
+  const idx = orders.findIndex(o => o.id === id);
+  if (idx > -1) {
+    evaluateOrderStatus(orders[idx]);
+    saveData();
+    markPendingSync(orders[idx].id);
+    renderOrderDetail();
+    renderOrders();
+    showToast('Đã phục hồi đơn hàng (Chưa đồng bộ)', 'info');
+  }
 }
-
