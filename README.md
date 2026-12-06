@@ -62,7 +62,10 @@ Cấu hình trong `js/config.js`:
 ## Deploy lên GitHub Pages
 
 1. Push nhánh `main` lên GitHub.
-2. Vào **Settings → Pages → Build and deployment**, chọn **Deploy from a branch**, nhánh `main`, thư mục `/ (root)`.
-3. Truy cập `https://<username>.github.io/ao-dai-chanh-tam/`.
+2. Vào **Settings → Pages → Build and deployment**, chọn **Source: GitHub Actions** (KHÔNG chọn "Deploy from a branch").
+3. Workflow `.github/workflows/deploy.yml` tự chạy khi push: build CSS → format check → chạy test → deploy.
+4. Truy cập `https://lythanhtung-github.github.io/ao-dai-chanh-tam/`.
+
+Lưu ý Service Worker: bản deploy có tên cache `chanhtam-<run_number>` (CI tự đánh số), nên mỗi lần deploy user luôn nhận được bản mới sau 1 lần reload. Khi dev local cache tên là `chanhtam-dev`.
 
 Toàn bộ font/FontAwesome chạy local trong `assets/` — không phụ thuộc CDN, dùng được offline sau lần tải đầu.

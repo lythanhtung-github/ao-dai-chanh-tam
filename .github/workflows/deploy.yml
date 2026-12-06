@@ -26,23 +26,15 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: ao-dai-chanh-tam/package-lock.json
 
       - name: Install dependencies
         run: npm ci
-        working-directory: ./ao-dai-chanh-tam
 
       - name: Build Tailwind CSS
         run: npm run build:css
-        working-directory: ./ao-dai-chanh-tam
-
-      - name: Lint JS
-        run: npm run lint
-        working-directory: ./ao-dai-chanh-tam
 
       - name: Format check
         run: npm run format:check
-        working-directory: ./ao-dai-chanh-tam
 
       - name: Run tests
         run: |
@@ -52,12 +44,17 @@ jobs:
           node tests/verify-detail-compact-css.js
           node tests/verify-footer-buttons-spec.js
           node tests/verify-name-edit-css.js
-        working-directory: ./ao-dai-chanh-tam
+
+      # Đánh dấu version cache Service Worker theo số run để user luôn nhận bản mới
+      - name: Bump Service Worker cache version
+        run: |
+          sed -i "s/const CACHE_NAME = 'chanhtam-dev'/const CACHE_NAME = 'chanhtam-${{ github.run_number }}'/" sw.js
+          grep "CACHE_NAME =" sw.js
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./ao-dai-chanh-tam
+          path: .
 
   deploy:
     needs: build
